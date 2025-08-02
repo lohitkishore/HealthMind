@@ -25,6 +25,8 @@ interface PatientManagementProps {
 export default function PatientManagement({ onPatientSelect, onAnalysisComplete, selectedPatient }: PatientManagementProps) {
   const [newPatientName, setNewPatientName] = useState("");
   const [showAddForm, setShowAddForm] = useState(false);
+  const [labFile, setLabFile] = useState<File | null>(null);
+  const [notesFile, setNotesFile] = useState<File | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -66,6 +68,78 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
       return;
     }
     createPatientMutation.mutate({ name: newPatientName.trim() });
+  };
+
+  const handleCreatePatientWithData = async () => {
+    if (!newPatientName.trim()) {
+      toast({
+        title: "Invalid Input",
+        description: "Please enter a patient name.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      // First create the patient
+      const patientResponse = await apiRequest("POST", "/api/patients", { name: newPatientName.trim() });
+      const newPatient = await patientResponse.json();
+
+      // If files are provided, upload and analyze them
+      if (labFile || notesFile) {
+        const formData = new FormData();
+        formData.append("patientName", newPatient.name);
+        
+        if (labFile) {
+          formData.append("labData", labFile);
+        }
+        if (notesFile) {
+          formData.append("clinicalNotes", notesFile);
+        }
+
+        const analysisResponse = await fetch("/api/analyze", {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!analysisResponse.ok) {
+          throw new Error("Analysis failed");
+        }
+
+        const analysisData = await analysisResponse.json();
+        
+        // Trigger analysis completion callback
+        if (onAnalysisComplete) {
+          onAnalysisComplete(analysisData);
+        }
+
+        toast({
+          title: "Patient Created & Data Analyzed",
+          description: `${newPatient.name} has been added and their data has been analyzed.`,
+        });
+      } else {
+        toast({
+          title: "Patient Created",
+          description: `${newPatient.name} has been added to the system.`,
+        });
+      }
+
+      // Clean up and refresh
+      queryClient.invalidateQueries({ queryKey: ["/api/patients"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/patients/name", newPatient.name, "history"] });
+      onPatientSelect(newPatient.name);
+      setNewPatientName("");
+      setLabFile(null);
+      setNotesFile(null);
+      setShowAddForm(false);
+
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to create patient or analyze data",
+        variant: "destructive",
+      });
+    }
   };
 
   const generateSampleData = async () => {
@@ -134,7 +208,7 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
       <CardContent>
         {showAddForm && (
           <div className="mb-4 p-4 border border-slate-200 rounded-lg bg-slate-50">
-            <div className="space-y-3">
+            <div className="space-y-4">
               <div>
                 <Label htmlFor="patientName">Patient Name</Label>
                 <Input
@@ -145,18 +219,56 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
                   onKeyPress={(e) => e.key === 'Enter' && handleCreatePatient()}
                 />
               </div>
-              <div className="flex gap-2">
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="labFile">Lab Data (CSV)</Label>
+                  <Input
+                    id="labFile"
+                    type="file"
+                    accept=".csv"
+                    onChange={(e) => setLabFile(e.target.files?.[0] || null)}
+                    className="file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-sm file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                  />
+                  <p className="text-xs text-slate-500 mt-1">Upload CSV file with lab results</p>
+                </div>
+                
+                <div>
+                  <Label htmlFor="notesFile">Clinical Notes (TXT)</Label>
+                  <Input
+                    id="notesFile"
+                    type="file"
+                    accept=".txt"
+                    onChange={(e) => setNotesFile(e.target.files?.[0] || null)}
+                    className="file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-sm file:bg-green-50 file:text-green-700 hover:file:bg-green-100"
+                  />
+                  <p className="text-xs text-slate-500 mt-1">Upload TXT file with clinical notes</p>
+                </div>
+              </div>
+              
+              <div className="flex gap-2 flex-wrap">
+                <Button 
+                  onClick={handleCreatePatientWithData}
+                  disabled={createPatientMutation.isPending || !newPatientName.trim()}
+                  size="sm"
+                  className="bg-blue-600 hover:bg-blue-700"
+                >
+                  {createPatientMutation.isPending ? "Adding & Analyzing..." : "Add Patient & Analyze Data"}
+                </Button>
                 <Button 
                   onClick={handleCreatePatient}
-                  disabled={createPatientMutation.isPending}
+                  disabled={createPatientMutation.isPending || !newPatientName.trim()}
+                  variant="outline"
                   size="sm"
                 >
-                  {createPatientMutation.isPending ? "Creating..." : "Create Patient"}
+                  {createPatientMutation.isPending ? "Adding..." : "Add Patient Only"}
                 </Button>
                 <Button 
                   onClick={() => {
                     setShowAddForm(false);
                     setNewPatientName("");
+                    setLabFile(null);
+                    setNotesFile(null);
                   }}
                   variant="outline"
                   size="sm"
