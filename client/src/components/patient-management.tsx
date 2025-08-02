@@ -27,6 +27,8 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
   const [showAddForm, setShowAddForm] = useState(false);
   const [labFile, setLabFile] = useState<File | null>(null);
   const [notesFile, setNotesFile] = useState<File | null>(null);
+  const [labDataDate, setLabDataDate] = useState("");
+  const [clinicalNotesDate, setClinicalNotesDate] = useState("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -92,9 +94,15 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
         
         if (labFile) {
           formData.append("labData", labFile);
+          if (labDataDate) {
+            formData.append("labDataDate", labDataDate);
+          }
         }
         if (notesFile) {
           formData.append("clinicalNotes", notesFile);
+          if (clinicalNotesDate) {
+            formData.append("clinicalNotesDate", clinicalNotesDate);
+          }
         }
 
         const analysisResponse = await fetch("/api/analyze", {
@@ -131,6 +139,8 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
       setNewPatientName("");
       setLabFile(null);
       setNotesFile(null);
+      setLabDataDate("");
+      setClinicalNotesDate("");
       setShowAddForm(false);
 
     } catch (error) {
@@ -209,8 +219,8 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
               </div>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="labFile">Lab Data (CSV)</Label>
+                <div className="space-y-3">
+                  <Label htmlFor="labFile">Lab Data (CSV) - Recommended for Accuracy</Label>
                   <Input
                     id="labFile"
                     type="file"
@@ -218,10 +228,23 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
                     onChange={(e) => setLabFile(e.target.files?.[0] || null)}
                     className="file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-sm file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
                   />
-                  <p className="text-xs text-slate-500 mt-1">Upload CSV file with lab results</p>
+                  {labFile && (
+                    <div>
+                      <Label htmlFor="labDataDate" className="text-sm">Lab Data Collection Date</Label>
+                      <Input
+                        id="labDataDate"
+                        type="month"
+                        value={labDataDate}
+                        onChange={(e) => setLabDataDate(e.target.value)}
+                        className="mt-1"
+                        placeholder="YYYY-MM"
+                      />
+                    </div>
+                  )}
+                  <p className="text-xs text-slate-500">CSV file with lab results (provides most accurate analysis)</p>
                 </div>
                 
-                <div>
+                <div className="space-y-3">
                   <Label htmlFor="notesFile">Clinical Notes (TXT)</Label>
                   <Input
                     id="notesFile"
@@ -230,14 +253,27 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
                     onChange={(e) => setNotesFile(e.target.files?.[0] || null)}
                     className="file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-sm file:bg-green-50 file:text-green-700 hover:file:bg-green-100"
                   />
-                  <p className="text-xs text-slate-500 mt-1">Upload TXT file with clinical notes</p>
+                  {notesFile && (
+                    <div>
+                      <Label htmlFor="clinicalNotesDate" className="text-sm">Clinical Notes Date</Label>
+                      <Input
+                        id="clinicalNotesDate"
+                        type="month"
+                        value={clinicalNotesDate}
+                        onChange={(e) => setClinicalNotesDate(e.target.value)}
+                        className="mt-1"
+                        placeholder="YYYY-MM"
+                      />
+                    </div>
+                  )}
+                  <p className="text-xs text-slate-500">TXT file with clinical notes (can provide insights without lab data)</p>
                 </div>
               </div>
               
               <div className="flex gap-2 flex-wrap">
                 <Button 
                   onClick={handleCreatePatientWithData}
-                  disabled={createPatientMutation.isPending || !newPatientName.trim()}
+                  disabled={createPatientMutation.isPending || !newPatientName.trim() || (!labFile && !notesFile)}
                   size="sm"
                   className="bg-blue-600 hover:bg-blue-700"
                 >
@@ -258,6 +294,8 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
                     setNewPatientName("");
                     setLabFile(null);
                     setNotesFile(null);
+                    setLabDataDate("");
+                    setClinicalNotesDate("");
                   }}
                   variant="outline"
                   size="sm"
@@ -274,6 +312,8 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
                     setNewPatientName("");
                     setLabFile(null);
                     setNotesFile(null);
+                    setLabDataDate("");
+                    setClinicalNotesDate("");
                   }}
                   variant="outline"
                   size="sm"

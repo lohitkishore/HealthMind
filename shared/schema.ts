@@ -27,7 +27,9 @@ export const analysisResults = pgTable("analysis_results", {
   patientName: varchar("patient_name", { length: 255 }), // For quick access without join
   analysisDate: timestamp("analysis_date").defaultNow(),
   labData: jsonb("lab_data"),
+  labDataDate: varchar("lab_data_date", { length: 7 }), // Format: "YYYY-MM"
   clinicalNotes: text("clinical_notes"),
+  clinicalNotesDate: varchar("clinical_notes_date", { length: 7 }), // Format: "YYYY-MM"
   riskScores: jsonb("risk_scores").notNull(),
   aiAnalysis: jsonb("ai_analysis").notNull(),
   recommendations: jsonb("recommendations").notNull(),
