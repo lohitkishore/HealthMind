@@ -1,6 +1,6 @@
 export default function Navbar() {
   return (
-    <div className="navbar bg-base-100 border-b border-base-200 shadow-sm">
+    <div className="navbar bg-white border-b border-slate-200 shadow-sm">
       <div className="navbar-start">
         <div className="flex items-center space-x-3">
           <div className="text-2xl text-primary">

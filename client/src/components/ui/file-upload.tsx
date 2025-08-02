@@ -36,19 +36,19 @@ export default function FileUpload({
 
   return (
     <div className="space-y-3">
-      <label className="block text-sm font-medium text-gray-700">
+      <label className="block text-sm font-medium text-slate-700">
         {title}
       </label>
       
       <div 
-        className={`card bg-base-100 border-2 border-dashed cursor-pointer transition-colors hover:border-primary ${
-          selectedFile ? "border-primary bg-primary/5" : "border-base-300"
+        className={`card bg-white border-2 border-dashed cursor-pointer transition-colors hover:border-primary ${
+          selectedFile ? "border-primary bg-blue-50" : "border-slate-300"
         }`}
         onClick={handleClick}
       >
         <div className="card-body items-center text-center py-8">
           <svg
-            className="h-12 w-12 text-base-content/40"
+            className="h-12 w-12 text-slate-400"
             stroke="currentColor"
             fill="none"
             viewBox="0 0 48 48"
@@ -66,12 +66,12 @@ export default function FileUpload({
                 <p className="text-sm font-medium text-primary">
                   {selectedFile.name}
                 </p>
-                <p className="text-xs text-base-content/60 mt-1">
+                <p className="text-xs text-slate-500 mt-1">
                   {(selectedFile.size / 1024).toFixed(1)} KB
                 </p>
               </div>
             ) : (
-              <p className="text-sm text-base-content/70">
+              <p className="text-sm text-slate-600">
                 Click to upload or drag and drop
               </p>
             )}

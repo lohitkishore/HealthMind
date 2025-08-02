@@ -22,12 +22,12 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-base-200">
+    <div className="min-h-screen bg-slate-50">
       <Navbar />
       
       <div className="container mx-auto px-4 py-6 max-w-7xl">
         {/* View Toggle Tabs */}
-        <div className="tabs tabs-boxed mb-6 w-fit bg-base-100 p-1">
+        <div className="tabs tabs-boxed mb-6 w-fit bg-white p-1 shadow-sm">
           <button
             className={`tab tab-lg flex items-center gap-2 ${
               currentView === "doctor" ? "tab-active" : ""
