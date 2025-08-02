@@ -1,6 +1,6 @@
 export default function Navbar() {
   return (
-    <div className="navbar bg-white border-b border-slate-200 shadow-sm">
+    <div className="navbar bg-white border-b border-slate-200 shadow-sm sticky top-0 z-50">
       <div className="navbar-start">
         <div className="flex items-center space-x-3">
           <div className="text-2xl text-primary">
@@ -10,7 +10,7 @@ export default function Navbar() {
           </div>
           <div>
             <h1 className="text-xl font-bold">HealthAI Assistant</h1>
-            <p className="text-xs text-base-content/70">Medical Risk Analysis Platform</p>
+            <p className="text-xs text-slate-500">Medical Risk Analysis Platform</p>
           </div>
         </div>
       </div>
