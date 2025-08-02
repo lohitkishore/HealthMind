@@ -33,10 +33,8 @@ export default function PatientManagement({ onPatientSelect, selectedPatient }: 
 
   const createPatientMutation = useMutation({
     mutationFn: async (patientData: { name: string }) => {
-      return await apiRequest("/api/patients", {
-        method: "POST",
-        body: JSON.stringify(patientData),
-      });
+      const response = await apiRequest("POST", "/api/patients", patientData);
+      return await response.json();
     },
     onSuccess: (newPatient) => {
       queryClient.invalidateQueries({ queryKey: ["/api/patients"] });
@@ -71,15 +69,13 @@ export default function PatientManagement({ onPatientSelect, selectedPatient }: 
 
   const generateSampleData = async () => {
     try {
-      const response = await apiRequest("/api/generate-sample", {
-        method: "POST",
-        body: JSON.stringify({}),
-      });
+      const response = await apiRequest("POST", "/api/generate-sample", {});
+      const data = await response.json();
       
-      onPatientSelect(response.patientName);
+      onPatientSelect(data.patientName);
       toast({
         title: "Sample Data Generated",
-        description: `Generated realistic data for ${response.patientName}`,
+        description: `Generated realistic data for ${data.patientName}`,
       });
     } catch (error) {
       toast({
