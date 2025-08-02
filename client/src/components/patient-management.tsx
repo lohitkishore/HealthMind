@@ -29,7 +29,8 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
   const [notesFile, setNotesFile] = useState<File | null>(null);
   const [labDataMonth, setLabDataMonth] = useState("");
   const [labDataYear, setLabDataYear] = useState("");
-  const [clinicalNotesDate, setClinicalNotesDate] = useState("");
+  const [clinicalNotesMonth, setClinicalNotesMonth] = useState("");
+  const [clinicalNotesYear, setClinicalNotesYear] = useState("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -101,8 +102,8 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
         }
         if (notesFile) {
           formData.append("clinicalNotes", notesFile);
-          if (clinicalNotesDate) {
-            formData.append("clinicalNotesDate", clinicalNotesDate);
+          if (clinicalNotesMonth && clinicalNotesYear) {
+            formData.append("clinicalNotesDate", `${clinicalNotesYear}-${clinicalNotesMonth}`);
           }
         }
 
@@ -142,7 +143,8 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
       setNotesFile(null);
       setLabDataMonth("");
       setLabDataYear("");
-      setClinicalNotesDate("");
+      setClinicalNotesMonth("");
+      setClinicalNotesYear("");
       setShowAddForm(false);
 
     } catch (error) {
@@ -279,15 +281,37 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
                   />
                   {notesFile && (
                     <div>
-                      <Label htmlFor="clinicalNotesDate" className="text-sm">Clinical Notes Date</Label>
-                      <Input
-                        id="clinicalNotesDate"
-                        type="month"
-                        value={clinicalNotesDate}
-                        onChange={(e) => setClinicalNotesDate(e.target.value)}
-                        className="mt-1"
-                        placeholder="YYYY-MM"
-                      />
+                      <Label className="text-sm">Clinical Notes Date</Label>
+                      <div className="flex gap-2 mt-1">
+                        <select
+                          value={clinicalNotesMonth}
+                          onChange={(e) => setClinicalNotesMonth(e.target.value)}
+                          className="flex-1 px-3 py-2 border border-slate-300 rounded-md text-sm bg-white"
+                        >
+                          <option value="">Month</option>
+                          <option value="01">January</option>
+                          <option value="02">February</option>
+                          <option value="03">March</option>
+                          <option value="04">April</option>
+                          <option value="05">May</option>
+                          <option value="06">June</option>
+                          <option value="07">July</option>
+                          <option value="08">August</option>
+                          <option value="09">September</option>
+                          <option value="10">October</option>
+                          <option value="11">November</option>
+                          <option value="12">December</option>
+                        </select>
+                        <Input
+                          type="number"
+                          value={clinicalNotesYear}
+                          onChange={(e) => setClinicalNotesYear(e.target.value)}
+                          placeholder="Year"
+                          min="1900"
+                          max="2030"
+                          className="w-20"
+                        />
+                      </div>
                     </div>
                   )}
                   <p className="text-xs text-slate-500">TXT file with clinical notes (can provide insights without lab data)</p>
@@ -320,7 +344,8 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
                     setNotesFile(null);
                     setLabDataMonth("");
                     setLabDataYear("");
-                    setClinicalNotesDate("");
+                    setClinicalNotesMonth("");
+                    setClinicalNotesYear("");
                   }}
                   variant="outline"
                   size="sm"
@@ -339,7 +364,8 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
                     setNotesFile(null);
                     setLabDataMonth("");
                     setLabDataYear("");
-                    setClinicalNotesDate("");
+                    setClinicalNotesMonth("");
+                    setClinicalNotesYear("");
                   }}
                   variant="outline"
                   size="sm"
