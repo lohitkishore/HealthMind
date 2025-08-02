@@ -1,0 +1,42 @@
+Patient: John D.
+DOB: 04/03/1970
+Date of Visit: 07/15/2025
+Reason for visit: Routine checkup, complaints of fatigue and mild lower back discomfort.
+
+Subjective:
+Patient reports increasing fatigue over the past 3–4 months, most noticeable in the late afternoon. 
+He also notes some trouble concentrating and occasional headaches. Denies chest pain or shortness of breath. 
+Urination appears normal though he did mention waking up at night 2-3 times to void. 
+No recent weight gain/loss reported. No fever, chills, or GI symptoms.
+
+Objective:
+BP: 144/92 mmHg  
+HR: 82 bpm  
+Temp: 98.4°F  
+RR: 16/min  
+BMI: 28.3
+
+Labs from 07/10:
+- eGFR: 62 mL/min/1.73m² (down from 78 last year)
+- Creatinine: 1.35 mg/dL (baseline ~1.1)
+- BUN: 25 mg/dL
+- HbA1c: 6.1%
+- ALT: 45 U/L
+- AST: 39 U/L
+
+Assessment:
+- Early signs of stage 2 CKD — possibly hypertensive nephropathy given elevated BP.
+- Borderline prediabetes based on HbA1c.
+- Mildly elevated liver enzymes — monitor for progression.
+
+Plan:
+1. Repeat labs in 3 months (CMP, renal panel, HbA1c).
+2. Begin low-sodium, renal-protective diet. Encourage hydration.
+3. Monitor BP at home, start lisinopril 10mg daily.
+4. Schedule renal ultrasound to rule out structural abnormalities.
+5. Counsel on reducing sugar intake, increasing physical activity.
+6. Follow-up in 6 weeks for BP check and med titration.
+
+Signed:  
+Dr. Andrea Miles, MD  
+Internal Medicine

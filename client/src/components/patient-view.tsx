@@ -8,14 +8,16 @@ export default function PatientView({ analysisData }: PatientViewProps) {
   if (!analysisData) {
     return (
       <div className="space-y-6">
-        <Card className="bg-gradient-to-r from-blue-50 to-indigo-50">
-          <CardContent className="pt-6">
-            <h2 className="text-xl font-semibold text-gray-800 mb-4">Your Health Summary</h2>
-            <p className="text-gray-600">
-              Please upload your medical data first to see your personalized health summary.
-            </p>
-          </CardContent>
-        </Card>
+        <div className="hero bg-gradient-to-r from-primary/10 to-secondary/10 rounded-box">
+          <div className="hero-content text-center">
+            <div className="max-w-md">
+              <h2 className="text-2xl font-bold">Your Health Summary</h2>
+              <p className="py-4">
+                Please upload your medical data first to see your personalized health summary.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }

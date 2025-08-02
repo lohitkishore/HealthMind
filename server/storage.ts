@@ -49,8 +49,14 @@ export class MemStorage implements IStorage {
   async createAnalysisResult(insertAnalysis: InsertAnalysis): Promise<AnalysisResult> {
     const id = randomUUID();
     const analysisResult: AnalysisResult = {
-      ...insertAnalysis,
       id,
+      userId: insertAnalysis.userId,
+      labData: insertAnalysis.labData,
+      clinicalNotes: insertAnalysis.clinicalNotes,
+      riskScores: insertAnalysis.riskScores,
+      aiAnalysis: insertAnalysis.aiAnalysis,
+      recommendations: insertAnalysis.recommendations,
+      featureImportance: insertAnalysis.featureImportance,
       createdAt: new Date(),
     };
     this.analysisResults.set(id, analysisResult);

@@ -86,5 +86,24 @@ export default {
       },
     },
   },
-  plugins: [require("tailwindcss-animate"), require("@tailwindcss/typography")],
+  plugins: [require("tailwindcss-animate"), require("@tailwindcss/typography"), require("daisyui")],
+  daisyui: {
+    themes: [
+      {
+        light: {
+          primary: "#3b82f6",
+          secondary: "#64748b",
+          accent: "#06b6d4",
+          neutral: "#1f2937",
+          "base-100": "#ffffff",
+          "base-200": "#f8fafc",
+          "base-300": "#e2e8f0",
+          info: "#0ea5e9",
+          success: "#22c55e",
+          warning: "#f59e0b",
+          error: "#ef4444",
+        },
+      },
+    ],
+  },
 } satisfies Config;

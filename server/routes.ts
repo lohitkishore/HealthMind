@@ -25,9 +25,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/analyze", upload.fields([
     { name: 'labData', maxCount: 1 },
     { name: 'clinicalNotes', maxCount: 1 }
-  ]), async (req, res) => {
+  ]), async (req: any, res) => {
     try {
-      const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+      const files = req.files as { [fieldname: string]: any[] };
       
       if (!files.labData && !files.clinicalNotes) {
         return res.status(400).json({ 

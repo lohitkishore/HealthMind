@@ -73,3 +73,15 @@ export type RiskScores = z.infer<typeof RiskScores>;
 export type AIAnalysis = z.infer<typeof AIAnalysis>;
 export type Recommendation = z.infer<typeof Recommendation>;
 export type FeatureImportance = z.infer<typeof FeatureImportance>;
+
+// Lab data interface for processing
+export interface LabData {
+  date: string;
+  eGFR?: number;
+  creatinine?: number;
+  hbA1c?: number;
+  alt?: number;
+  proteinuria?: string;
+  bloodPressure?: string;
+  [key: string]: any;
+}

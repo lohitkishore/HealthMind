@@ -22,17 +22,15 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-base-200">
       <Navbar />
       
       <div className="container mx-auto px-4 py-6 max-w-7xl">
         {/* View Toggle Tabs */}
-        <div className="flex bg-white rounded-lg p-1 shadow-sm mb-6 w-fit">
+        <div className="tabs tabs-boxed mb-6 w-fit bg-base-100 p-1">
           <button
-            className={`px-6 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-2 ${
-              currentView === "doctor"
-                ? "bg-primary text-white"
-                : "text-gray-600 hover:text-primary"
+            className={`tab tab-lg flex items-center gap-2 ${
+              currentView === "doctor" ? "tab-active" : ""
             }`}
             onClick={() => setCurrentView("doctor")}
           >
@@ -42,10 +40,8 @@ export default function Dashboard() {
             Doctor View
           </button>
           <button
-            className={`px-6 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-2 ${
-              currentView === "patient"
-                ? "bg-primary text-white"
-                : "text-gray-600 hover:text-primary"
+            className={`tab tab-lg flex items-center gap-2 ${
+              currentView === "patient" ? "tab-active" : ""
             }`}
             onClick={() => setCurrentView("patient")}
           >

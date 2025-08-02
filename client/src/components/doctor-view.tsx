@@ -104,12 +104,23 @@ export default function DoctorView({
           </div>
           
           <div className="flex justify-end mt-6">
-            <Button onClick={handleAnalysis} disabled={isLoading} className="flex items-center gap-2">
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+            <button 
+              onClick={handleAnalysis} 
+              disabled={isLoading} 
+              className="btn btn-primary btn-lg gap-2"
+            >
+              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              Run AI Analysis
-            </Button>
+              {isLoading ? (
+                <>
+                  <span className="loading loading-spinner loading-sm"></span>
+                  Analyzing...
+                </>
+              ) : (
+                "Run AI Analysis"
+              )}
+            </button>
           </div>
         </CardContent>
       </Card>
