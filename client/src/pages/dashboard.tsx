@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Navbar from "@/components/navbar";
 import DoctorView from "@/components/doctor-view";
 import PatientView from "@/components/patient-view";
@@ -10,6 +11,24 @@ export default function Dashboard() {
   const [analysisData, setAnalysisData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedPatient, setSelectedPatient] = useState<string>("");
+
+  // Fetch patient-specific analysis history when a patient is selected
+  const { data: patientHistory } = useQuery({
+    queryKey: ["/api/patients/name", selectedPatient, "history"],
+    enabled: !!selectedPatient,
+  });
+
+  // Update analysis data when patient selection changes or new analysis is completed
+  useEffect(() => {
+    if (selectedPatient && patientHistory && patientHistory.length > 0) {
+      // Show the most recent analysis for the selected patient
+      const latestAnalysis = patientHistory[patientHistory.length - 1];
+      setAnalysisData(latestAnalysis);
+    } else if (!selectedPatient) {
+      // Clear analysis data when no patient is selected
+      setAnalysisData(null);
+    }
+  }, [selectedPatient, patientHistory]);
 
   const handleAnalysisComplete = (data: any) => {
     setAnalysisData(data);
