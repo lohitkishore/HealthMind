@@ -253,6 +253,23 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
                 </Button>
                 <Button 
                   onClick={() => {
+                    generateSampleData();
+                    setShowAddForm(false);
+                    setNewPatientName("");
+                    setLabFile(null);
+                    setNotesFile(null);
+                  }}
+                  variant="outline"
+                  size="sm"
+                  className="text-green-600 border-green-600 hover:bg-green-50"
+                >
+                  <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clipRule="evenodd" />
+                  </svg>
+                  Use Sample Data
+                </Button>
+                <Button 
+                  onClick={() => {
                     setShowAddForm(false);
                     setNewPatientName("");
                     setLabFile(null);
@@ -269,20 +286,7 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
         )}
 
         <div>
-          <div className="flex items-center justify-between mb-2">
-            <Label className="text-sm font-medium">Select Patient</Label>
-            <Button 
-              onClick={generateSampleData}
-              variant="outline" 
-              size="sm"
-              className="text-green-600 border-green-600 hover:bg-green-50"
-            >
-              <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clipRule="evenodd" />
-              </svg>
-              Use Sample Data
-            </Button>
-          </div>
+          <Label className="text-sm font-medium">Select Patient</Label>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-48 overflow-y-auto">
             {isLoading ? (
               <div className="col-span-full text-center py-4 text-slate-500">
