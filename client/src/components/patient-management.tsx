@@ -1,0 +1,209 @@
+import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+
+interface Patient {
+  id: number;
+  name: string;
+  dateOfBirth?: string;
+  gender?: string;
+  medicalRecordNumber?: string;
+  createdAt: string;
+}
+
+interface PatientManagementProps {
+  onPatientSelect: (patientName: string) => void;
+  selectedPatient?: string;
+}
+
+export default function PatientManagement({ onPatientSelect, selectedPatient }: PatientManagementProps) {
+  const [newPatientName, setNewPatientName] = useState("");
+  const [showAddForm, setShowAddForm] = useState(false);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const { data: patients = [], isLoading } = useQuery({
+    queryKey: ["/api/patients"],
+  });
+
+  const createPatientMutation = useMutation({
+    mutationFn: async (patientData: { name: string }) => {
+      return await apiRequest("/api/patients", {
+        method: "POST",
+        body: JSON.stringify(patientData),
+      });
+    },
+    onSuccess: (newPatient) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/patients"] });
+      onPatientSelect(newPatient.name);
+      setNewPatientName("");
+      setShowAddForm(false);
+      toast({
+        title: "Patient Created",
+        description: `${newPatient.name} has been added to the system.`,
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to create patient",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleCreatePatient = () => {
+    if (!newPatientName.trim()) {
+      toast({
+        title: "Invalid Input",
+        description: "Please enter a patient name.",
+        variant: "destructive",
+      });
+      return;
+    }
+    createPatientMutation.mutate({ name: newPatientName.trim() });
+  };
+
+  const generateSampleData = async () => {
+    try {
+      const response = await apiRequest("/api/generate-sample", {
+        method: "POST",
+        body: JSON.stringify({}),
+      });
+      
+      onPatientSelect(response.patientName);
+      toast({
+        title: "Sample Data Generated",
+        description: `Generated realistic data for ${response.patientName}`,
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to generate sample data",
+        variant: "destructive",
+      });
+    }
+  };
+
+  return (
+    <Card className="mb-6">
+      <CardHeader>
+        <CardTitle className="flex items-center justify-between">
+          <span className="flex items-center gap-2">
+            <svg className="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+            </svg>
+            Patient Management
+          </span>
+          <div className="flex gap-2">
+            <Button 
+              onClick={generateSampleData}
+              variant="outline" 
+              size="sm"
+              className="text-green-600 border-green-600 hover:bg-green-50"
+            >
+              <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clipRule="evenodd" />
+              </svg>
+              Use Sample Data
+            </Button>
+            <Button 
+              onClick={() => setShowAddForm(!showAddForm)}
+              size="sm"
+            >
+              <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clipRule="evenodd" />
+              </svg>
+              Add Patient
+            </Button>
+          </div>
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        {showAddForm && (
+          <div className="mb-4 p-4 border border-slate-200 rounded-lg bg-slate-50">
+            <div className="space-y-3">
+              <div>
+                <Label htmlFor="patientName">Patient Name</Label>
+                <Input
+                  id="patientName"
+                  value={newPatientName}
+                  onChange={(e) => setNewPatientName(e.target.value)}
+                  placeholder="e.g., John Smith"
+                  onKeyPress={(e) => e.key === 'Enter' && handleCreatePatient()}
+                />
+              </div>
+              <div className="flex gap-2">
+                <Button 
+                  onClick={handleCreatePatient}
+                  disabled={createPatientMutation.isPending}
+                  size="sm"
+                >
+                  {createPatientMutation.isPending ? "Creating..." : "Create Patient"}
+                </Button>
+                <Button 
+                  onClick={() => {
+                    setShowAddForm(false);
+                    setNewPatientName("");
+                  }}
+                  variant="outline"
+                  size="sm"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div>
+          <Label className="text-sm font-medium">Select Patient</Label>
+          <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-48 overflow-y-auto">
+            {isLoading ? (
+              <div className="col-span-full text-center py-4 text-slate-500">
+                Loading patients...
+              </div>
+            ) : patients.length === 0 ? (
+              <div className="col-span-full text-center py-4 text-slate-500">
+                No patients found. Create a new patient or use sample data.
+              </div>
+            ) : (
+              patients.map((patient: Patient) => (
+                <button
+                  key={patient.id}
+                  onClick={() => onPatientSelect(patient.name)}
+                  className={`p-3 text-left border rounded-lg transition-colors ${
+                    selectedPatient === patient.name
+                      ? "border-blue-600 bg-blue-50 text-blue-800"
+                      : "border-slate-200 hover:border-blue-300 hover:bg-blue-50"
+                  }`}
+                >
+                  <div className="font-medium">{patient.name}</div>
+                  <div className="text-xs text-slate-500 mt-1">
+                    Added: {new Date(patient.createdAt).toLocaleDateString()}
+                  </div>
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+
+        {selectedPatient && (
+          <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+            <div className="flex items-center gap-2 text-blue-800">
+              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+              </svg>
+              <span className="font-medium">Selected: {selectedPatient}</span>
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

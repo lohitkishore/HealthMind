@@ -11,6 +11,7 @@ import FeatureImportanceChart from "@/components/charts/feature-importance-chart
 interface DoctorViewProps {
   analysisData: any;
   isLoading: boolean;
+  selectedPatient?: string;
   onAnalysisComplete: (data: any) => void;
   onAnalysisStart: () => void;
   onAnalysisEnd: () => void;
@@ -19,6 +20,7 @@ interface DoctorViewProps {
 export default function DoctorView({
   analysisData,
   isLoading,
+  selectedPatient,
   onAnalysisComplete,
   onAnalysisStart,
   onAnalysisEnd,
@@ -43,6 +45,7 @@ export default function DoctorView({
       const formData = new FormData();
       if (labFile) formData.append("labData", labFile);
       if (notesFile) formData.append("clinicalNotes", notesFile);
+      if (selectedPatient) formData.append("patientName", selectedPatient);
 
       const response = await fetch("/api/analyze", {
         method: "POST",

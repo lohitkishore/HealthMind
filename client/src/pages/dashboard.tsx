@@ -2,12 +2,14 @@ import { useState } from "react";
 import Navbar from "@/components/navbar";
 import DoctorView from "@/components/doctor-view";
 import PatientView from "@/components/patient-view";
+import PatientManagement from "@/components/patient-management";
 import { Card, CardContent } from "@/components/ui/card";
 
 export default function Dashboard() {
   const [currentView, setCurrentView] = useState<"doctor" | "patient">("doctor");
   const [analysisData, setAnalysisData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [selectedPatient, setSelectedPatient] = useState<string>("");
 
   const handleAnalysisComplete = (data: any) => {
     setAnalysisData(data);
@@ -52,16 +54,26 @@ export default function Dashboard() {
           </button>
         </div>
 
+        {/* Patient Management */}
+        <PatientManagement 
+          onPatientSelect={setSelectedPatient}
+          selectedPatient={selectedPatient}
+        />
+
         {currentView === "doctor" ? (
           <DoctorView
             analysisData={analysisData}
             isLoading={isLoading}
+            selectedPatient={selectedPatient}
             onAnalysisComplete={handleAnalysisComplete}
             onAnalysisStart={handleAnalysisStart}
             onAnalysisEnd={handleAnalysisEnd}
           />
         ) : (
-          <PatientView analysisData={analysisData} />
+          <PatientView 
+            analysisData={analysisData} 
+            selectedPatient={selectedPatient}
+          />
         )}
 
         {/* Loading Modal */}

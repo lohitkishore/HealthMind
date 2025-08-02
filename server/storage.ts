@@ -1,67 +1,118 @@
-import { type User, type InsertUser, type AnalysisResult, type InsertAnalysis } from "@shared/schema";
+import { eq, desc } from "drizzle-orm";
+import { db } from "./db";
+import {
+  users,
+  patients,
+  analysisResults,
+  type User,
+  type InsertUser,
+  type Patient,
+  type InsertPatient,
+  type AnalysisResult,
+  type InsertAnalysis,
+} from "@shared/schema";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
+  // User operations
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  
+  // Patient operations
+  createPatient(patient: InsertPatient): Promise<Patient>;
+  getPatient(id: number): Promise<Patient | undefined>;
+  getPatientByName(name: string): Promise<Patient | undefined>;
+  getAllPatients(): Promise<Patient[]>;
+  
+  // Analysis operations
   getAnalysisResult(id: string): Promise<AnalysisResult | undefined>;
   getAnalysisResultsByUser(userId: string): Promise<AnalysisResult[]>;
+  getPatientAnalysisResults(patientId: number): Promise<AnalysisResult[]>;
+  getPatientAnalysisHistory(patientName: string): Promise<AnalysisResult[]>;
   createAnalysisResult(analysis: InsertAnalysis): Promise<AnalysisResult>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-  private analysisResults: Map<string, AnalysisResult>;
-
-  constructor() {
-    this.users = new Map();
-    this.analysisResults = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
+  // User operations
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
+    const [user] = await db
+      .insert(users)
+      .values(insertUser)
+      .returning();
     return user;
   }
 
+  // Patient operations
+  async createPatient(patient: InsertPatient): Promise<Patient> {
+    const [newPatient] = await db
+      .insert(patients)
+      .values(patient)
+      .returning();
+    return newPatient;
+  }
+
+  async getPatient(id: number): Promise<Patient | undefined> {
+    const [patient] = await db.select().from(patients).where(eq(patients.id, id));
+    return patient || undefined;
+  }
+
+  async getPatientByName(name: string): Promise<Patient | undefined> {
+    const [patient] = await db.select().from(patients).where(eq(patients.name, name));
+    return patient || undefined;
+  }
+
+  async getAllPatients(): Promise<Patient[]> {
+    return await db.select().from(patients).orderBy(desc(patients.createdAt));
+  }
+
+  // Analysis operations
   async getAnalysisResult(id: string): Promise<AnalysisResult | undefined> {
-    return this.analysisResults.get(id);
+    const [result] = await db.select().from(analysisResults).where(eq(analysisResults.id, id));
+    return result || undefined;
   }
 
   async getAnalysisResultsByUser(userId: string): Promise<AnalysisResult[]> {
-    return Array.from(this.analysisResults.values()).filter(
-      (result) => result.userId === userId,
-    );
+    return await db
+      .select()
+      .from(analysisResults)
+      .where(eq(analysisResults.userId, userId))
+      .orderBy(desc(analysisResults.createdAt));
+  }
+
+  async getPatientAnalysisResults(patientId: number): Promise<AnalysisResult[]> {
+    return await db
+      .select()
+      .from(analysisResults)
+      .where(eq(analysisResults.patientId, patientId))
+      .orderBy(desc(analysisResults.analysisDate));
+  }
+
+  async getPatientAnalysisHistory(patientName: string): Promise<AnalysisResult[]> {
+    return await db
+      .select()
+      .from(analysisResults)
+      .where(eq(analysisResults.patientName, patientName))
+      .orderBy(desc(analysisResults.analysisDate));
   }
 
   async createAnalysisResult(insertAnalysis: InsertAnalysis): Promise<AnalysisResult> {
-    const id = randomUUID();
-    const analysisResult: AnalysisResult = {
-      id,
-      userId: insertAnalysis.userId,
-      labData: insertAnalysis.labData,
-      clinicalNotes: insertAnalysis.clinicalNotes,
-      riskScores: insertAnalysis.riskScores,
-      aiAnalysis: insertAnalysis.aiAnalysis,
-      recommendations: insertAnalysis.recommendations,
-      featureImportance: insertAnalysis.featureImportance,
-      createdAt: new Date(),
-    };
-    this.analysisResults.set(id, analysisResult);
-    return analysisResult;
+    const [result] = await db
+      .insert(analysisResults)
+      .values(insertAnalysis)
+      .returning();
+    return result;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

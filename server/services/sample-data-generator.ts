@@ -1,0 +1,220 @@
+import { LabData } from "@shared/schema";
+
+export class SampleDataGenerator {
+  private static readonly PATIENT_NAMES = [
+    "John Smith", "Sarah Johnson", "Michael Brown", "Emily Davis", "David Wilson",
+    "Jessica Miller", "Christopher Garcia", "Ashley Rodriguez", "Matthew Martinez",
+    "Amanda Anderson", "James Taylor", "Jennifer Thomas", "Robert Jackson",
+    "Lisa White", "William Harris", "Mary Martin", "Daniel Thompson", "Elizabeth Garcia",
+    "Joseph Rodriguez", "Susan Lewis", "Thomas Lee", "Karen Walker", "Charles Hall",
+    "Nancy Allen", "Paul Young", "Betty King", "Mark Wright", "Dorothy Lopez",
+    "Steven Hill", "Helen Scott", "Kenneth Green", "Sandra Adams", "Brian Baker"
+  ];
+
+  private static readonly MEDICAL_CONDITIONS = [
+    { condition: "Type 2 Diabetes", hbA1cRange: [7.5, 11.0], eGFRImpact: 0.8 },
+    { condition: "Chronic Kidney Disease", hbA1cRange: [5.7, 8.0], eGFRImpact: 0.4 },
+    { condition: "Liver Disease", hbA1cRange: [5.5, 7.0], eGFRImpact: 0.9, altRange: [80, 200] },
+    { condition: "Hypertension", hbA1cRange: [5.5, 7.5], eGFRImpact: 0.85 },
+    { condition: "Pre-diabetes", hbA1cRange: [5.7, 6.4], eGFRImpact: 0.95 }
+  ];
+
+  static generateRandomPatientName(): string {
+    const randomIndex = Math.floor(Math.random() * this.PATIENT_NAMES.length);
+    return this.PATIENT_NAMES[randomIndex];
+  }
+
+  static generateRealisticLabData(patientName?: string, yearRange?: [number, number]): {
+    patientName: string;
+    labData: LabData[];
+    clinicalNotes: string;
+  } {
+    const name = patientName || this.generateRandomPatientName();
+    const currentYear = new Date().getFullYear();
+    const startYear = yearRange ? yearRange[0] : currentYear - 2;
+    const endYear = yearRange ? yearRange[1] : currentYear;
+    
+    // Select a primary condition to influence the lab values
+    const condition = this.MEDICAL_CONDITIONS[Math.floor(Math.random() * this.MEDICAL_CONDITIONS.length)];
+    const age = Math.floor(Math.random() * 40) + 35; // Age between 35-75
+    const isMale = Math.random() > 0.5;
+    
+    // Generate lab data points over time
+    const labData: LabData[] = [];
+    const numDataPoints = Math.floor(Math.random() * 8) + 4; // 4-12 data points
+    
+    for (let i = 0; i < numDataPoints; i++) {
+      const monthsBack = Math.floor((numDataPoints - i) * (12 / numDataPoints));
+      const date = new Date();
+      date.setMonth(date.getMonth() - monthsBack);
+      date.setFullYear(startYear + Math.floor((endYear - startYear) * (i / numDataPoints)));
+      
+      // Generate realistic values with progression over time
+      const progression = i / (numDataPoints - 1); // 0 to 1
+      const deterioration = Math.random() * 0.3 + 0.1; // 0.1 to 0.4 deterioration factor
+      
+      let baseEGFR = 95 - (age - 35) * 0.5; // Age-related decline
+      baseEGFR *= condition.eGFRImpact; // Condition impact
+      baseEGFR -= progression * deterioration * 30; // Progressive decline
+      const eGFR = Math.max(15, baseEGFR + (Math.random() - 0.5) * 10);
+      
+      let baseHbA1c = 5.4 + Math.random() * 0.6; // Normal baseline
+      if (condition.hbA1cRange) {
+        baseHbA1c = condition.hbA1cRange[0] + progression * (condition.hbA1cRange[1] - condition.hbA1cRange[0]);
+      }
+      const hbA1c = baseHbA1c + (Math.random() - 0.5) * 0.8;
+      
+      const creatinine = Math.max(0.5, 1.2 - (eGFR - 60) * 0.02 + (Math.random() - 0.5) * 0.4);
+      
+      let alt = 25 + Math.random() * 15; // Normal baseline
+      if (condition.altRange) {
+        alt = condition.altRange[0] + progression * (condition.altRange[1] - condition.altRange[0]);
+      }
+      alt += (Math.random() - 0.5) * 20;
+      
+      const proteinuria = eGFR < 60 && Math.random() > 0.3 ? 
+        (Math.random() > 0.5 ? "2+" : "1+") : "Negative";
+      
+      labData.push({
+        date: date.toISOString().split('T')[0],
+        eGFR: Math.round(eGFR * 10) / 10,
+        creatinine: Math.round(creatinine * 100) / 100,
+        hbA1c: Math.round(hbA1c * 10) / 10,
+        alt: Math.round(alt),
+        proteinuria,
+        bloodPressure: `${120 + Math.floor(Math.random() * 40)}/${80 + Math.floor(Math.random() * 20)}`
+      });
+    }
+    
+    // Generate realistic clinical notes
+    const symptoms = this.generateRealisticSymptoms(condition, age, isMale);
+    const clinicalNotes = this.generateClinicalNotes(name, age, isMale, condition, symptoms, labData);
+    
+    return {
+      patientName: name,
+      labData: labData.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()),
+      clinicalNotes
+    };
+  }
+
+  private static generateRealisticSymptoms(condition: any, age: number, isMale: boolean): string[] {
+    const commonSymptoms = [
+      "Patient reports increased fatigue over the past 6 months",
+      "Occasional dizziness, especially when standing",
+      "Mild shortness of breath on exertion"
+    ];
+    
+    const conditionSymptoms: { [key: string]: string[] } = {
+      "Type 2 Diabetes": [
+        "Increased thirst and frequent urination",
+        "Blurred vision episodes",
+        "Slow-healing minor cuts",
+        "Tingling in hands and feet"
+      ],
+      "Chronic Kidney Disease": [
+        "Decreased urine output",
+        "Swelling in ankles and feet",
+        "Nausea and loss of appetite",
+        "Metallic taste in mouth"
+      ],
+      "Liver Disease": [
+        "Right upper quadrant discomfort",
+        "Loss of appetite and weight loss",
+        "Yellowing of skin and eyes",
+        "Dark urine and pale stools"
+      ],
+      "Hypertension": [
+        "Occasional headaches",
+        "Chest tightness during stress",
+        "Visual disturbances"
+      ],
+      "Pre-diabetes": [
+        "Increased hunger between meals",
+        "Energy dips in the afternoon",
+        "Difficulty concentrating"
+      ]
+    };
+    
+    const symptoms = [...commonSymptoms];
+    if (conditionSymptoms[condition.condition]) {
+      const specificSymptoms = conditionSymptoms[condition.condition];
+      symptoms.push(...specificSymptoms.slice(0, Math.floor(Math.random() * 3) + 1));
+    }
+    
+    return symptoms;
+  }
+
+  private static generateClinicalNotes(
+    name: string, 
+    age: number, 
+    isMale: boolean, 
+    condition: any, 
+    symptoms: string[], 
+    labData: LabData[]
+  ): string {
+    const latestLab = labData[labData.length - 1];
+    const gender = isMale ? "male" : "female";
+    
+    return `CLINICAL CONSULTATION NOTE
+
+Patient: ${name}
+Age: ${age} years old ${gender}
+Date: ${new Date().toLocaleDateString()}
+
+CHIEF COMPLAINT:
+Follow-up visit for ${condition.condition.toLowerCase()} management and routine health maintenance.
+
+HISTORY OF PRESENT ILLNESS:
+${symptoms.join(". ")}. Patient has been managing ${condition.condition.toLowerCase()} and reports reasonable adherence to prescribed medications and lifestyle modifications.
+
+REVIEW OF SYSTEMS:
+Constitutional: Denies fever, chills, or night sweats
+Cardiovascular: ${latestLab.eGFR < 60 ? "Reports mild edema" : "No chest pain or palpitations"}
+Genitourinary: ${latestLab.proteinuria !== "Negative" ? "Some foamy urine noted" : "No urinary symptoms"}
+Endocrine: ${latestLab.hbA1c > 7.0 ? "Some polyuria and polydipsia" : "No polyuria or polydipsia"}
+
+PHYSICAL EXAMINATION:
+Vital Signs: BP ${latestLab.bloodPressure}, HR 72, Temp 98.6°F
+General: Well-appearing ${gender} in no acute distress
+HEENT: No scleral icterus, mucous membranes moist
+Cardiovascular: Regular rate and rhythm, no murmurs
+Pulmonary: Clear to auscultation bilaterally
+Abdomen: Soft, non-tender, no hepatosplenomegaly
+Extremities: ${latestLab.eGFR < 60 ? "Mild bilateral lower extremity edema" : "No edema"}
+
+ASSESSMENT AND PLAN:
+${condition.condition} - Current lab values show ${this.getLabInterpretation(latestLab)}. 
+Continue current management with close monitoring. Patient counseled on importance of medication compliance and lifestyle modifications.
+
+Next appointment: 3 months for follow-up labs and clinical assessment.
+
+Dr. Sarah Mitchell, MD
+Internal Medicine`;
+  }
+
+  private static getLabInterpretation(lab: LabData): string {
+    const interpretations = [];
+    
+    if (lab.eGFR < 60) {
+      interpretations.push(`reduced kidney function (eGFR ${lab.eGFR})`);
+    } else if (lab.eGFR < 90) {
+      interpretations.push(`mildly decreased kidney function (eGFR ${lab.eGFR})`);
+    }
+    
+    if (lab.hbA1c > 7.0) {
+      interpretations.push(`suboptimal diabetes control (HbA1c ${lab.hbA1c}%)`);
+    } else if (lab.hbA1c > 6.5) {
+      interpretations.push(`borderline diabetes control (HbA1c ${lab.hbA1c}%)`);
+    }
+    
+    if (lab.alt > 60) {
+      interpretations.push(`elevated liver enzymes (ALT ${lab.alt})`);
+    }
+    
+    if (lab.proteinuria !== "Negative") {
+      interpretations.push(`proteinuria (${lab.proteinuria})`);
+    }
+    
+    return interpretations.length > 0 ? interpretations.join(", ") : "stable lab parameters";
+  }
+}

@@ -5,7 +5,8 @@ import multer from "multer";
 import { FileProcessor } from "./services/file-processor";
 import { GPTAnalyzer } from "./services/gpt-analyzer";
 import { RiskDetector } from "./services/risk-detector";
-import { insertAnalysisSchema } from "@shared/schema";
+import { SampleDataGenerator } from "./services/sample-data-generator";
+import { insertAnalysisSchema, insertPatientSchema } from "@shared/schema";
 
 const upload = multer({ 
   storage: multer.memoryStorage(),
@@ -86,9 +87,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Calculate feature importance
       const featureImportance = RiskDetector.calculateFeatureImportance(labData, riskScores);
       
+      // Handle patient information
+      const patientName = req.body.patientName || "Anonymous Patient";
+      let patientId = null;
+      
+      // Try to find existing patient or create new one
+      if (patientName && patientName !== "Anonymous Patient") {
+        let patient = await storage.getPatientByName(patientName);
+        if (!patient) {
+          patient = await storage.createPatient({ name: patientName });
+        }
+        patientId = patient.id;
+      }
+
       // Save analysis result
       const analysisData = {
         userId: null, // For demo purposes, no user association
+        patientId: patientId,
+        patientName: patientName,
         labData: labData,
         clinicalNotes: clinicalNotes || null,
         riskScores: riskScores,
@@ -116,6 +132,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
         error: "Internal server error during analysis",
         details: error instanceof Error ? error.message : 'Unknown error'
       });
+    }
+  });
+
+  // Generate sample data endpoint
+  app.post("/api/generate-sample", async (req, res) => {
+    try {
+      const { patientName, yearRange } = req.body;
+      const sampleData = SampleDataGenerator.generateRealisticLabData(patientName, yearRange);
+      
+      res.json(sampleData);
+    } catch (error) {
+      console.error("Sample data generation error:", error);
+      res.status(500).json({ 
+        error: "Failed to generate sample data",
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // Patient management endpoints
+  app.get("/api/patients", async (req, res) => {
+    try {
+      const patients = await storage.getAllPatients();
+      res.json(patients);
+    } catch (error) {
+      console.error("Error fetching patients:", error);
+      res.status(500).json({ error: "Failed to fetch patients" });
+    }
+  });
+
+  app.post("/api/patients", async (req, res) => {
+    try {
+      const validatedPatient = insertPatientSchema.parse(req.body);
+      const patient = await storage.createPatient(validatedPatient);
+      res.json(patient);
+    } catch (error) {
+      console.error("Error creating patient:", error);
+      res.status(500).json({ error: "Failed to create patient" });
+    }
+  });
+
+  app.get("/api/patients/:id/history", async (req, res) => {
+    try {
+      const patientId = parseInt(req.params.id);
+      const history = await storage.getPatientAnalysisResults(patientId);
+      res.json(history);
+    } catch (error) {
+      console.error("Error fetching patient history:", error);
+      res.status(500).json({ error: "Failed to fetch patient history" });
+    }
+  });
+
+  app.get("/api/patients/name/:name/history", async (req, res) => {
+    try {
+      const patientName = decodeURIComponent(req.params.name);
+      const history = await storage.getPatientAnalysisHistory(patientName);
+      res.json(history);
+    } catch (error) {
+      console.error("Error fetching patient history by name:", error);
+      res.status(500).json({ error: "Failed to fetch patient history" });
     }
   });
   

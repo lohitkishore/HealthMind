@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, jsonb, timestamp, real } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, jsonb, timestamp, real, integer, serial } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -9,9 +9,23 @@ export const users = pgTable("users", {
   password: text("password").notNull(),
 });
 
+// Patients table for managing patient records
+export const patients = pgTable("patients", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  dateOfBirth: timestamp("date_of_birth"),
+  gender: varchar("gender", { length: 10 }),
+  medicalRecordNumber: varchar("medical_record_number", { length: 50 }),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const analysisResults = pgTable("analysis_results", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").references(() => users.id),
+  patientId: integer("patient_id").references(() => patients.id),
+  patientName: varchar("patient_name", { length: 255 }), // For quick access without join
+  analysisDate: timestamp("analysis_date").defaultNow(),
   labData: jsonb("lab_data"),
   clinicalNotes: text("clinical_notes"),
   riskScores: jsonb("risk_scores").notNull(),
@@ -26,13 +40,22 @@ export const insertUserSchema = createInsertSchema(users).pick({
   password: true,
 });
 
+export const insertPatientSchema = createInsertSchema(patients).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertAnalysisSchema = createInsertSchema(analysisResults).omit({
   id: true,
   createdAt: true,
+  analysisDate: true,
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
+export type Patient = typeof patients.$inferSelect;
+export type InsertPatient = z.infer<typeof insertPatientSchema>;
 export type AnalysisResult = typeof analysisResults.$inferSelect;
 export type InsertAnalysis = z.infer<typeof insertAnalysisSchema>;
 
