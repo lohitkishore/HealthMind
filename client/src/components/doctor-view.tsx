@@ -1,8 +1,4 @@
-import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { useToast } from "@/hooks/use-toast";
-import FileUpload from "@/components/ui/file-upload";
 import RiskCard from "@/components/ui/risk-card";
 import RiskRadarChart from "@/components/charts/risk-radar-chart";
 import LabTrendsChart from "@/components/charts/lab-trends-chart";
@@ -12,121 +8,16 @@ interface DoctorViewProps {
   analysisData: any;
   isLoading: boolean;
   selectedPatient?: string;
-  onAnalysisComplete: (data: any) => void;
-  onAnalysisStart: () => void;
-  onAnalysisEnd: () => void;
 }
 
 export default function DoctorView({
   analysisData,
   isLoading,
   selectedPatient,
-  onAnalysisComplete,
-  onAnalysisStart,
-  onAnalysisEnd,
 }: DoctorViewProps) {
-  const [labFile, setLabFile] = useState<File | null>(null);
-  const [notesFile, setNotesFile] = useState<File | null>(null);
-  const { toast } = useToast();
-
-  const handleAnalysis = async () => {
-    if (!labFile && !notesFile) {
-      toast({
-        title: "No files selected",
-        description: "Please upload at least one file to proceed with analysis.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    onAnalysisStart();
-
-    try {
-      const formData = new FormData();
-      if (labFile) formData.append("labData", labFile);
-      if (notesFile) formData.append("clinicalNotes", notesFile);
-      if (selectedPatient) formData.append("patientName", selectedPatient);
-
-      const response = await fetch("/api/analyze", {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "Analysis failed");
-      }
-
-      const data = await response.json();
-      onAnalysisComplete(data);
-      
-      toast({
-        title: "Analysis Complete",
-        description: "Medical risk analysis has been successfully completed.",
-      });
-    } catch (error) {
-      console.error("Analysis error:", error);
-      toast({
-        title: "Analysis Failed",
-        description: error instanceof Error ? error.message : "An unexpected error occurred",
-        variant: "destructive",
-      });
-    } finally {
-      onAnalysisEnd();
-    }
-  };
 
   return (
     <div className="space-y-6">
-      {/* File Upload Section */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <svg className="w-5 h-5 text-primary" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z" clipRule="evenodd" />
-            </svg>
-            Data Upload & Analysis
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <FileUpload
-              title="Lab Data (CSV)"
-              description="Upload structured lab results (eGFR, HbA1c, ALT, etc.)"
-              accept=".csv"
-              onFileSelect={setLabFile}
-              selectedFile={labFile}
-            />
-            <FileUpload
-              title="Clinical Notes (TXT)"
-              description="Upload unstructured clinical documentation"
-              accept=".txt"
-              onFileSelect={setNotesFile}
-              selectedFile={notesFile}
-            />
-          </div>
-          
-          <div className="flex justify-end mt-6">
-            <button 
-              onClick={handleAnalysis} 
-              disabled={isLoading} 
-              className="btn btn-primary btn-lg gap-2"
-            >
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              {isLoading ? (
-                <>
-                  <span className="loading loading-spinner loading-sm"></span>
-                  Analyzing...
-                </>
-              ) : (
-                "Run AI Analysis"
-              )}
-            </button>
-          </div>
-        </CardContent>
-      </Card>
 
       {/* Analysis Results */}
       {analysisData && (

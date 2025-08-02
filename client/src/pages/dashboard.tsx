@@ -34,14 +34,6 @@ export default function Dashboard() {
     setAnalysisData(data);
   };
 
-  const handleAnalysisStart = () => {
-    setIsLoading(true);
-  };
-
-  const handleAnalysisEnd = () => {
-    setIsLoading(false);
-  };
-
   return (
     <div className="min-h-screen bg-slate-50">
       <Navbar />
@@ -85,9 +77,6 @@ export default function Dashboard() {
             analysisData={analysisData}
             isLoading={isLoading}
             selectedPatient={selectedPatient}
-            onAnalysisComplete={handleAnalysisComplete}
-            onAnalysisStart={handleAnalysisStart}
-            onAnalysisEnd={handleAnalysisEnd}
           />
         ) : (
           <PatientView 
