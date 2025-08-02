@@ -1,0 +1,77 @@
+I am building a professional Streamlit-style healthcare AI assistant, but I want to develop it using Tailwind CSS + DaisyUI for the front end instead of Streamlit. This app will analyze both structured lab data (CSV) and unstructured clinical notes (TXT), extract risk signals using GPT-4 (or a mock analyzer), and predict early-stage risk for chronic kidney disease (CKD), diabetes, and liver failure.
+
+I want the project organized and visually professional, similar in layout to modern health platforms like HealthGPT or dashboard SaaS apps.
+
+✅ Key Requirements:
+Use Tailwind CSS with DaisyUI from the beginning.
+
+Create a clean and modern horizontal top navbar (not sidebar) for navigation.
+
+The interface should have two views:
+
+👨‍⚕️ Doctor View: for uploading data, running AI analysis, and seeing clinical reasoning + medical recommendations.
+
+🧑‍⚕️ Patient View: simplified, readable summary showing risk levels, visuals, and recommendations in patient-friendly language.
+
+Allow file uploads (CSV for lab data, TXT for clinical notes).
+
+Use mock GPT-4 logic (you can define a gpt_analyzer.py file or inline) to extract:
+
+Key symptoms
+
+Risk indicators
+
+Reasoning text
+
+Use a simple logistic regression model (or mock output) to return predicted risks for CKD, diabetes, and liver failure (LOW / MODERATE / HIGH).
+
+Display:
+
+📊 Risk scores (with cards using DaisyUI colors)
+
+📈 Radar chart or bar chart of risks
+
+📈 Trend line charts for labs (e.g., eGFR, HbA1c, ALT)
+
+📝 AI clinical reasoning
+
+🏥 AI-generated clinical recommendations (prioritized)
+
+🔬 Feature importance (bar chart)
+
+📅 Predictive timeline of disease progression (e.g., 6 months, 1 year)
+
+Responsive design for desktop/tablet view.
+
+🗂 Project Setup:
+Use main.py (or app.py) to run the full app.
+
+Add gpt_analyzer.py (for mock GPT analysis logic).
+
+Add detector.py (for mock ML risk scoring + feature importance).
+
+Include requirements.txt with:
+
+pandas, numpy, plotly, scikit-learn, etc.
+
+🎨 UI Styling:
+Use DaisyUI components for:
+
+Navbar (horizontal)
+
+Cards (risk score display)
+
+Tabs or dropdown for switching views
+
+File upload buttons
+
+Buttons and alerts
+
+Ensure clean spacing, shadows, border-radius for modern feel
+
+Font should be sans-serif, preferably using Inter or system font
+
+🎯 Goal:
+Build a hackathon-quality prototype that looks polished, feels organized, and separates doctor logic from patient display. Keep the code modular and readable, and use mocked logic where needed for GPT or ML predictions.
+
+Let me know if you need mock sample files too.
