@@ -79,7 +79,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const aiAnalysis = GPTAnalyzer.analyzePatientData(labData, clinicalNotes);
       
       // Calculate risk scores
-      const riskScores = RiskDetector.calculateRiskScores(labData);
+      const riskScores = RiskDetector.calculateRiskScores(labData, aiAnalysis);
       
       // Generate recommendations
       const recommendations = RiskDetector.generateRecommendations(riskScores, labData);
@@ -152,7 +152,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const riskScores = RiskDetector.calculateRiskScores(labData, aiAnalysis);
       
       // Generate recommendations
-      const recommendations = RiskDetector.generateRecommendations(riskScores, aiAnalysis);
+      const recommendations = RiskDetector.generateRecommendations(riskScores, labData);
       
       // Calculate feature importance
       const featureImportance = RiskDetector.calculateFeatureImportance(labData, riskScores);

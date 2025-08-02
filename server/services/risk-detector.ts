@@ -69,7 +69,20 @@ export class RiskDetector {
   
   static generateRecommendations(riskScores: RiskScores, labData: LabData[]): Recommendation[] {
     const recommendations: Recommendation[] = [];
+    
+    // Safety check for lab data
+    if (!labData || labData.length === 0) {
+      console.warn("No lab data provided to generateRecommendations");
+      return recommendations;
+    }
+    
     const latestLab = labData[labData.length - 1];
+    
+    // Safety check for latest lab
+    if (!latestLab) {
+      console.warn("Latest lab data is undefined");
+      return recommendations;
+    }
     
     // CKD Recommendations
     if (riskScores.ckd === "HIGH") {
