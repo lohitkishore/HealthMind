@@ -57,6 +57,7 @@ export default function Dashboard() {
         {/* Patient Management */}
         <PatientManagement 
           onPatientSelect={setSelectedPatient}
+          onAnalysisComplete={handleAnalysisComplete}
           selectedPatient={selectedPatient}
         />
 

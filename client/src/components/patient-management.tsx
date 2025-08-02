@@ -18,10 +18,11 @@ interface Patient {
 
 interface PatientManagementProps {
   onPatientSelect: (patientName: string) => void;
+  onAnalysisComplete?: (analysisData: any) => void;
   selectedPatient?: string;
 }
 
-export default function PatientManagement({ onPatientSelect, selectedPatient }: PatientManagementProps) {
+export default function PatientManagement({ onPatientSelect, onAnalysisComplete, selectedPatient }: PatientManagementProps) {
   const [newPatientName, setNewPatientName] = useState("");
   const [showAddForm, setShowAddForm] = useState(false);
   const { toast } = useToast();
@@ -73,9 +74,19 @@ export default function PatientManagement({ onPatientSelect, selectedPatient }: 
       const data = await response.json();
       
       onPatientSelect(data.patientName);
+      
+      // Trigger analysis completion with the generated data
+      if (onAnalysisComplete && data.analysisResult) {
+        onAnalysisComplete(data.analysisResult);
+      }
+      
+      // Refresh patient list and patient history
+      queryClient.invalidateQueries({ queryKey: ["/api/patients"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/patients/name", data.patientName, "history"] });
+      
       toast({
-        title: "Sample Data Generated",
-        description: `Generated realistic data for ${data.patientName}`,
+        title: "Sample Data Generated & Analyzed",
+        description: `Generated realistic data and completed analysis for ${data.patientName}`,
       });
     } catch (error) {
       toast({

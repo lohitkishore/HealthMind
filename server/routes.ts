@@ -141,7 +141,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { patientName, yearRange } = req.body;
       const sampleData = SampleDataGenerator.generateRealisticLabData(patientName, yearRange);
       
-      res.json(sampleData);
+      // Process the sample data through the full analysis pipeline
+      const labData = sampleData.labData;
+      const clinicalNotes = sampleData.clinicalNotes;
+      
+      // Run AI analysis
+      const aiAnalysis = await GPTAnalyzer.analyzePatientData(labData, clinicalNotes);
+      
+      // Calculate risk scores
+      const riskScores = RiskDetector.calculateRiskScores(labData, aiAnalysis);
+      
+      // Generate recommendations
+      const recommendations = RiskDetector.generateRecommendations(riskScores, aiAnalysis);
+      
+      // Calculate feature importance
+      const featureImportance = RiskDetector.calculateFeatureImportance(labData, riskScores);
+      
+      // Handle patient information
+      let patientId = null;
+      if (sampleData.patientName && sampleData.patientName !== "Anonymous Patient") {
+        let patient = await storage.getPatientByName(sampleData.patientName);
+        if (!patient) {
+          patient = await storage.createPatient({ name: sampleData.patientName });
+        }
+        patientId = patient.id;
+      }
+
+      // Save analysis result to database
+      const analysisData = {
+        userId: null, // For demo purposes, no user association
+        patientId: patientId,
+        patientName: sampleData.patientName,
+        labData: labData,
+        clinicalNotes: clinicalNotes,
+        riskScores: riskScores,
+        aiAnalysis: aiAnalysis,
+        recommendations: recommendations,
+        featureImportance: featureImportance,
+      };
+      
+      const validatedData = insertAnalysisSchema.parse(analysisData);
+      const analysisResult = await storage.createAnalysisResult(validatedData);
+      
+      res.json({
+        patientName: sampleData.patientName,
+        analysisResult: analysisResult
+      });
     } catch (error) {
       console.error("Sample data generation error:", error);
       res.status(500).json({ 
