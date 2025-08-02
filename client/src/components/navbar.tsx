@@ -17,7 +17,7 @@ export default function Navbar() {
           </div>
           
           {/* Navigation Menu */}
-          <div className="hidden lg:flex items-center space-x-8">
+          <div className="flex items-center space-x-4">
             <a href="#" className="text-slate-600 hover:text-blue-600 flex items-center gap-2 text-sm">
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M2 10a8 8 0 018-8v8h8a8 8 0 11-16 0z" />
