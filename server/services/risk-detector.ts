@@ -131,6 +131,50 @@ export class RiskDetector {
       });
     }
     
+    // Monitor trending values for borderline cases BEFORE general maintenance
+    if (latestLab.eGFR && latestLab.eGFR < 90 && latestLab.eGFR > 60) {
+      recommendations.push({
+        id: "kidney-monitoring",
+        title: "Kidney Function Monitoring",
+        description: "Track eGFR trends, consider repeat testing in 6 months",
+        priority: "2",
+        urgency: "LOW",
+        icon: "fas fa-stethoscope",
+      });
+    }
+    
+    if (latestLab.hbA1c && latestLab.hbA1c > 5.7 && latestLab.hbA1c < 7.0) {
+      recommendations.push({
+        id: "prediabetes-counseling",
+        title: "Pre-diabetes Management",
+        description: "Consider lifestyle counseling and repeat HbA1c in 3-6 months",
+        priority: "2",
+        urgency: "LOW",
+        icon: "fas fa-chart-line",
+      });
+    }
+
+    // General health maintenance for LOW risk patients (if no specific recommendations added)
+    if (recommendations.length === 0) {
+      recommendations.push({
+        id: "routine-monitoring",
+        title: "Routine Health Monitoring",
+        description: "Continue annual lab monitoring to track trends and maintain early detection",
+        priority: "3",
+        urgency: "LOW",
+        icon: "fas fa-heartbeat",
+      });
+      
+      recommendations.push({
+        id: "lifestyle-maintenance",
+        title: "Lifestyle Maintenance",
+        description: "Maintain healthy diet and regular exercise to prevent disease progression",
+        priority: "3",
+        urgency: "LOW",
+        icon: "fas fa-dumbbell",
+      });
+    }
+    
     return recommendations.sort((a, b) => parseInt(a.priority) - parseInt(b.priority));
   }
   
