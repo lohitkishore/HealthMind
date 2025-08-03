@@ -276,6 +276,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put("/api/patients/:id", async (req, res) => {
+    try {
+      const patientId = parseInt(req.params.id);
+      if (isNaN(patientId)) {
+        return res.status(400).json({ error: "Invalid patient ID" });
+      }
+
+      const { name, dateOfBirth, gender, geneticPredispositions } = req.body;
+      if (!name || typeof name !== "string" || name.trim() === "") {
+        return res.status(400).json({ error: "Patient name is required" });
+      }
+
+      // Check if patient exists
+      const existingPatient = await storage.getPatient(patientId);
+      if (!existingPatient) {
+        return res.status(404).json({ error: "Patient not found" });
+      }
+
+      const patientData: any = {
+        name: name.trim(),
+      };
+
+      if (dateOfBirth) {
+        patientData.dateOfBirth = dateOfBirth;
+      }
+
+      if (gender) {
+        patientData.gender = gender;
+      }
+
+      if (geneticPredispositions && Array.isArray(geneticPredispositions)) {
+        patientData.geneticPredispositions = geneticPredispositions;
+      }
+
+      const updatedPatient = await storage.updatePatient(patientId, patientData);
+      res.json(updatedPatient);
+    } catch (error) {
+      console.error("Error updating patient:", error);
+      res.status(500).json({ error: "Failed to update patient" });
+    }
+  });
+
   app.get("/api/patients/:id/history", async (req, res) => {
     try {
       const patientId = parseInt(req.params.id);

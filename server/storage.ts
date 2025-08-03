@@ -24,6 +24,7 @@ export interface IStorage {
   getPatient(id: number): Promise<Patient | undefined>;
   getPatientByName(name: string): Promise<Patient | undefined>;
   getAllPatients(): Promise<Patient[]>;
+  updatePatient(id: number, patient: Partial<InsertPatient>): Promise<Patient>;
   deletePatient(id: number): Promise<void>;
   
   // Analysis operations
@@ -81,6 +82,18 @@ export class DatabaseStorage implements IStorage {
 
   async getAllPatients(): Promise<Patient[]> {
     return await db.select().from(patients).orderBy(patients.name);
+  }
+
+  async updatePatient(id: number, patientData: Partial<InsertPatient>): Promise<Patient> {
+    const [updatedPatient] = await db
+      .update(patients)
+      .set({
+        ...patientData,
+        updatedAt: new Date(),
+      })
+      .where(eq(patients.id, id))
+      .returning();
+    return updatedPatient;
   }
 
   async deletePatient(id: number): Promise<void> {

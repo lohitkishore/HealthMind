@@ -31,6 +31,11 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
   const [newPatientGender, setNewPatientGender] = useState("");
   const [newPatientGeneticPredispositions, setNewPatientGeneticPredispositions] = useState<string[]>([]);
   const [showAddForm, setShowAddForm] = useState(false);
+  const [editingPatient, setEditingPatient] = useState<Patient | null>(null);
+  const [editPatientName, setEditPatientName] = useState("");
+  const [editPatientDateOfBirth, setEditPatientDateOfBirth] = useState("");
+  const [editPatientGender, setEditPatientGender] = useState("");
+  const [editPatientGeneticPredispositions, setEditPatientGeneticPredispositions] = useState<string[]>([]);
   const [labFile, setLabFile] = useState<File | null>(null);
   const [notesFile, setNotesFile] = useState<File | null>(null);
   const { toast } = useToast();
@@ -155,6 +160,38 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
     },
   });
 
+  const updatePatientMutation = useMutation({
+    mutationFn: async (patientData: { 
+      id: number;
+      name: string; 
+      dateOfBirth?: string; 
+      gender?: string; 
+      geneticPredispositions?: string[] 
+    }) => {
+      const response = await apiRequest("PUT", `/api/patients/${patientData.id}`, patientData);
+      return await response.json();
+    },
+    onSuccess: (updatedPatient) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/patients"] });
+      setEditingPatient(null);
+      setEditPatientName("");
+      setEditPatientDateOfBirth("");
+      setEditPatientGender("");
+      setEditPatientGeneticPredispositions([]);
+      toast({
+        title: "Patient Updated",
+        description: `${updatedPatient.name} has been updated successfully.`,
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to update patient",
+        variant: "destructive",
+      });
+    },
+  });
+
   const deletePatientMutation = useMutation({
     mutationFn: async (patientId: number) => {
       const response = await apiRequest("DELETE", `/api/patients/${patientId}`, {});
@@ -198,24 +235,50 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
       return;
     }
 
-    // Calculate age if date of birth is provided
-    let calculatedAge: number | undefined;
-    if (newPatientDateOfBirth) {
-      const birthDate = new Date(newPatientDateOfBirth);
-      const today = new Date();
-      calculatedAge = today.getFullYear() - birthDate.getFullYear();
-      const monthDiff = today.getMonth() - birthDate.getMonth();
-      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-        calculatedAge--;
-      }
-    }
-
     createPatientMutation.mutate({
       name: newPatientName.trim(),
       dateOfBirth: newPatientDateOfBirth || undefined,
       gender: newPatientGender || undefined,
       geneticPredispositions: newPatientGeneticPredispositions.length > 0 ? newPatientGeneticPredispositions : undefined,
     });
+  };
+
+  const handleEditPatient = (patient: Patient) => {
+    setEditingPatient(patient);
+    setEditPatientName(patient.name);
+    setEditPatientDateOfBirth(patient.dateOfBirth || "");
+    setEditPatientGender(patient.gender || "");
+    setEditPatientGeneticPredispositions([]); // Would need to fetch from backend if stored
+    setShowAddForm(false);
+  };
+
+  const handleUpdatePatient = () => {
+    if (!editPatientName.trim()) {
+      toast({
+        title: "Error",
+        description: "Patient name is required",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!editingPatient) return;
+
+    updatePatientMutation.mutate({
+      id: editingPatient.id,
+      name: editPatientName.trim(),
+      dateOfBirth: editPatientDateOfBirth || undefined,
+      gender: editPatientGender || undefined,
+      geneticPredispositions: editPatientGeneticPredispositions.length > 0 ? editPatientGeneticPredispositions : undefined,
+    });
+  };
+
+  const handleCancelEdit = () => {
+    setEditingPatient(null);
+    setEditPatientName("");
+    setEditPatientDateOfBirth("");
+    setEditPatientGender("");
+    setEditPatientGeneticPredispositions([]);
   };
 
   const handleAnalyzeData = () => {
@@ -244,11 +307,19 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
     });
   };
 
-  const handleGeneticPredispositionChange = (predisposition: string, checked: boolean) => {
-    if (checked) {
-      setNewPatientGeneticPredispositions(prev => [...prev, predisposition]);
+  const handleGeneticPredispositionChange = (predisposition: string, checked: boolean, isEdit: boolean = false) => {
+    if (isEdit) {
+      if (checked) {
+        setEditPatientGeneticPredispositions(prev => [...prev, predisposition]);
+      } else {
+        setEditPatientGeneticPredispositions(prev => prev.filter(p => p !== predisposition));
+      }
     } else {
-      setNewPatientGeneticPredispositions(prev => prev.filter(p => p !== predisposition));
+      if (checked) {
+        setNewPatientGeneticPredispositions(prev => [...prev, predisposition]);
+      } else {
+        setNewPatientGeneticPredispositions(prev => prev.filter(p => p !== predisposition));
+      }
     }
   };
 
@@ -264,7 +335,12 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
           </span>
           <div className="flex gap-2">
             <Button
-              onClick={() => setShowAddForm(!showAddForm)}
+              onClick={() => {
+                setShowAddForm(!showAddForm);
+                if (editingPatient) {
+                  handleCancelEdit();
+                }
+              }}
               size="sm"
               variant="outline"
             >
@@ -282,16 +358,18 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
         </CardTitle>
       </CardHeader>
       <CardContent>
-        {showAddForm && (
+        {(showAddForm || editingPatient) && (
           <div className="mb-6 p-4 border rounded-lg bg-slate-50 dark:bg-slate-800">
-            <h3 className="font-medium mb-4">Add New Patient</h3>
+            <h3 className="font-medium mb-4">
+              {editingPatient ? `Edit Patient: ${editingPatient.name}` : "Add New Patient"}
+            </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="patient-name">Patient Name *</Label>
                 <Input
                   id="patient-name"
-                  value={newPatientName}
-                  onChange={(e) => setNewPatientName(e.target.value)}
+                  value={editingPatient ? editPatientName : newPatientName}
+                  onChange={(e) => editingPatient ? setEditPatientName(e.target.value) : setNewPatientName(e.target.value)}
                   placeholder="Enter patient name"
                   className="w-full"
                 />
@@ -302,8 +380,8 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
                 <Input
                   id="patient-dob"
                   type="date"
-                  value={newPatientDateOfBirth}
-                  onChange={(e) => setNewPatientDateOfBirth(e.target.value)}
+                  value={editingPatient ? editPatientDateOfBirth : newPatientDateOfBirth}
+                  onChange={(e) => editingPatient ? setEditPatientDateOfBirth(e.target.value) : setNewPatientDateOfBirth(e.target.value)}
                   className="w-full"
                 />
               </div>
@@ -312,8 +390,8 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
                 <Label htmlFor="patient-gender">Gender</Label>
                 <select
                   id="patient-gender"
-                  value={newPatientGender}
-                  onChange={(e) => setNewPatientGender(e.target.value)}
+                  value={editingPatient ? editPatientGender : newPatientGender}
+                  onChange={(e) => editingPatient ? setEditPatientGender(e.target.value) : setNewPatientGender(e.target.value)}
                   className="w-full p-2 border rounded-md"
                 >
                   <option value="">Select gender</option>
@@ -330,9 +408,12 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
                     <div key={predisposition} className="flex items-center space-x-2">
                       <Checkbox
                         id={predisposition}
-                        checked={newPatientGeneticPredispositions.includes(predisposition)}
+                        checked={editingPatient ? 
+                          editPatientGeneticPredispositions.includes(predisposition) : 
+                          newPatientGeneticPredispositions.includes(predisposition)
+                        }
                         onCheckedChange={(checked) => 
-                          handleGeneticPredispositionChange(predisposition, checked as boolean)
+                          handleGeneticPredispositionChange(predisposition, checked as boolean, !!editingPatient)
                         }
                       />
                       <Label htmlFor={predisposition} className="capitalize">
@@ -347,19 +428,26 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
             
             <div className="flex gap-2 mt-4">
               <Button
-                onClick={handleAddPatient}
-                disabled={createPatientMutation.isPending}
+                onClick={editingPatient ? handleUpdatePatient : handleAddPatient}
+                disabled={editingPatient ? updatePatientMutation.isPending : createPatientMutation.isPending}
                 size="sm"
               >
-                {createPatientMutation.isPending ? "Adding..." : "Add Patient"}
+                {editingPatient ? 
+                  (updatePatientMutation.isPending ? "Updating..." : "Update Patient") :
+                  (createPatientMutation.isPending ? "Adding..." : "Add Patient")
+                }
               </Button>
               <Button 
                 onClick={() => {
-                  setShowAddForm(false);
-                  setNewPatientName("");
-                  setNewPatientDateOfBirth("");
-                  setNewPatientGender("");
-                  setNewPatientGeneticPredispositions([]);
+                  if (editingPatient) {
+                    handleCancelEdit();
+                  } else {
+                    setShowAddForm(false);
+                    setNewPatientName("");
+                    setNewPatientDateOfBirth("");
+                    setNewPatientGender("");
+                    setNewPatientGeneticPredispositions([]);
+                  }
                 }}
                 variant="outline"
                 size="sm"
@@ -410,11 +498,7 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      // TODO: Implement edit functionality
-                      toast({
-                        title: "Coming Soon",
-                        description: "Edit functionality will be available soon",
-                      });
+                      handleEditPatient(patient);
                     }}
                     className="absolute top-2 right-8 p-1 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded opacity-0 group-hover:opacity-100 transition-opacity"
                     title="Edit patient"
