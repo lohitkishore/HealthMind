@@ -166,11 +166,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Generate sample data endpoint
-  app.post("/api/generate-sample", async (req, res) => {
+  // Generate sample data endpoint with multiple entries support
+  app.post("/api/generate-sample-data", async (req, res) => {
     try {
-      const { patientName, yearRange } = req.body;
-      const sampleData = SampleDataGenerator.generateRealisticLabData(patientName, yearRange);
+      const { patientName, yearRange, generateMultipleEntries } = req.body;
+      const sampleData = SampleDataGenerator.generateRealisticLabData(patientName, yearRange, generateMultipleEntries);
       
       // Process the sample data through the full analysis pipeline
       const labData = sampleData.labData;
@@ -198,7 +198,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (!patient) {
           patient = await storage.createPatient({ 
             name: sampleData.patientName,
-            age: sampleData.age,
+            dateOfBirth: sampleData.dateOfBirth,
             geneticPredispositions: sampleData.geneticPredispositions || []
           });
         }
@@ -247,7 +247,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/patients", async (req, res) => {
     try {
-      const { name, age, geneticPredispositions } = req.body;
+      const { name, dateOfBirth, gender, geneticPredispositions } = req.body;
       if (!name || typeof name !== "string" || name.trim() === "") {
         return res.status(400).json({ error: "Patient name is required" });
       }
@@ -256,12 +256,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         name: name.trim(),
       };
 
-      if (age !== undefined) {
-        const parsedAge = parseInt(age);
-        if (isNaN(parsedAge) || parsedAge < 18 || parsedAge > 120) {
-          return res.status(400).json({ error: "Age must be between 18 and 120" });
-        }
-        patientData.age = parsedAge;
+      if (dateOfBirth) {
+        patientData.dateOfBirth = dateOfBirth;
+      }
+
+      if (gender) {
+        patientData.gender = gender;
       }
 
       if (geneticPredispositions && Array.isArray(geneticPredispositions)) {

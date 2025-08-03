@@ -24,21 +24,28 @@ export class SampleDataGenerator {
     return this.PATIENT_NAMES[randomIndex];
   }
 
-  static generateRealisticLabData(patientName?: string, yearRange?: [number, number]): {
+  static generateRealisticLabData(patientName?: string, yearRange?: [number, number], generateMultiple: boolean = false): {
     patientName: string;
     labData: LabData[];
     clinicalNotes: string;
     age: number;
     geneticPredispositions: string[];
+    dateOfBirth: string;
   } {
     const name = patientName || this.generateRandomPatientName();
     const currentYear = new Date().getFullYear();
-    const startYear = yearRange ? yearRange[0] : currentYear - 2;
+    const startYear = yearRange ? yearRange[0] : currentYear - 3;
     const endYear = yearRange ? yearRange[1] : currentYear;
     
     // Generate realistic age between 30-80 as requested
     const age = Math.floor(Math.random() * 51) + 30; // Age between 30-80
     const isMale = Math.random() > 0.5;
+    
+    // Calculate date of birth based on age
+    const birthYear = currentYear - age;
+    const birthMonth = Math.floor(Math.random() * 12) + 1;
+    const birthDay = Math.floor(Math.random() * 28) + 1;
+    const dateOfBirth = `${birthYear}-${birthMonth.toString().padStart(2, '0')}-${birthDay.toString().padStart(2, '0')}`;
     
     // Generate genetic predispositions (0-2 conditions)
     const geneticPredispositions: string[] = [];
@@ -64,9 +71,9 @@ export class SampleDataGenerator {
       condition = this.MEDICAL_CONDITIONS.find(c => c.condition.includes("Liver")) || condition;
     }
     
-    // Generate lab data points over time
+    // Generate multiple lab data entries if requested (for historical data)
     const labData: LabData[] = [];
-    const numDataPoints = Math.floor(Math.random() * 8) + 4; // 4-12 data points
+    const numDataPoints = generateMultiple ? Math.floor(Math.random() * 6) + 8 : Math.floor(Math.random() * 3) + 2; // 8-14 points for multiple, 2-5 for single
     
     for (let i = 0; i < numDataPoints; i++) {
       const monthsBack = Math.floor((numDataPoints - i) * (12 / numDataPoints));
@@ -120,7 +127,8 @@ export class SampleDataGenerator {
       labData: labData.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()),
       clinicalNotes,
       age,
-      geneticPredispositions
+      geneticPredispositions,
+      dateOfBirth
     };
   }
 
