@@ -1,0 +1,70 @@
+The "Home" page should serve as a welcoming landing page that quickly and clearly explains your app's mission and value. Its purpose is to introduce the user to the tool before they begin an analysis.
+
+What the Home Page Should Contain
+
+A Clear Welcome: A prominent headline and a brief paragraph that introduce the app, "HealthScanAI," and its purpose: an AI-powered assistant for early disease detection.
+
+The Problem & Solution: A concise section explaining the core problem you're solving—the "silent killers" often missed in complex patient records—and how your AI-driven solution addresses it. This is your project's elevator pitch.
+
+Key Features Overview: Use a few visual cards or icons to highlight the main capabilities of your app:
+
+AI-Powered Analysis: Explain that the app combines lab data and clinical notes.
+
+Trend Visualization: Mention how the app visualizes subtle changes over time.
+
+Clinical Recommendations: Point out that the tool provides actionable insights for doctors.
+
+A Call to Action: A prominent button that guides the user to the next logical step. The most common CTA would be a button that says "Start Analysis" or "Upload Patient Data," which would navigate them directly to that page.
+
+A Professional Disclaimer: Since this is a healthcare project, it's crucial to have a disclaimer at the bottom of the page. It should state that this is a hackathon prototype, not a medical device, and all data is for demonstration purposes only. This adds a layer of professionalism and ethical consideration to your project.
+
+
+
+
+
+Prompt for Replit Agent: Implement Two-Page Workflow
+
+Objective:
+
+My Streamlit app needs to implement a two-page workflow to separate the process of adding new data from the process of reviewing historical records. This will create a more logical and efficient user experience.
+
+Implementation Plan:
+
+Create the "Upload Data" Page (For New Data):
+
+Refactor the existing "Upload Data" page to be the central hub for adding new patient information.
+
+After the user uploads a lab report and clinical notes and clicks "Run Analysis," the full AI analysis (the dashboard) for that single, latest visit should be displayed on this same page, below the file uploaders.
+
+On this page, add a clear call-to-action (e.g., a button or link) that says "View Full Patient History" which navigates the user to the new "Analysis History" page.
+
+Create the "Analysis History" Page (For Historical Data):
+
+Create a brand-new page titled "Analysis History."
+
+This page should be the central repository for a patient's entire record. It should display a list of all patients (similar to the "Patient Management" cards on your upload page).
+
+When a user clicks on a patient's card, the page should show a chronological timeline or a list of all the AI analyses and data from their past visits. This is where a doctor can compare a visit from six months ago with a more recent one.
+
+Update the Navigation Bar:
+
+Remove the "Dashboard" and "Settings" menu items to streamline the UI.
+
+The final navigation bar should contain these items:
+
+🏠 Home
+
+📁 Upload Data
+
+📜 Analysis History
+
+ℹ️ About
+
+This process will create a professional, two-part system where one page is for adding new data and the other is for reviewing a patient's complete history.
+
+
+
+
+
+
+

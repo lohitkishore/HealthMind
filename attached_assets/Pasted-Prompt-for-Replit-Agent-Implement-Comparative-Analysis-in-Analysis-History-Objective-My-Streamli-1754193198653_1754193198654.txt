@@ -1,0 +1,32 @@
+Prompt for Replit Agent: Implement Comparative Analysis in "Analysis History"
+Objective:
+My Streamlit app's "Analysis History" page needs to be upgraded to allow for a dynamic comparative analysis of multiple past medical logs. The goal is to let the user select specific logs from different dates and have the AI generate a new report that highlights trends and key changes over time. The Doctor/Patient view toggle must also be present on this page.
+
+Implementation Plan:
+Refactor Patient Log Display:
+
+On the "Analysis History" page, when a patient is selected, display a clear, chronological list or timeline of all their past logs (both lab data and clinical notes).
+
+For each log entry, add a st.checkbox or a multi-select widget that allows the user to select specific files from different dates.
+
+Add "Run Comparative Analysis" Button:
+
+Below the list of logs, add a new button labeled "Run Comparative Analysis." This button should only become active when at least two logs from the same patient have been selected.
+
+Develop Comparative AI Logic:
+
+When the button is clicked, trigger a new analysis function. The prompt for the LLM must be specifically designed to compare the selected logs and identify key changes. The output should focus on trends, such as "eGFR shows a consistent decline of X% between the two selected dates" or "Fatigue, mentioned in the first note, is now absent in the most recent one."
+
+Integrate Doctor/Patient View Toggle:
+
+On this "Analysis History" page, ensure that the "Doctor View" and "Patient View" radio buttons are a central UI element.
+
+The comparative analysis results should be displayed differently for each view:
+
+Doctor View: Show detailed trend graphs and the AI's technical reasoning on the changes.
+
+Patient View: Show a simplified, "before and after" summary with clear, non-technical language.
+
+Data Management:
+
+Ensure the app can efficiently access and load past logs from storage (e.g., from a dictionary in st.session_state) when they are selected for a comparative analysis.

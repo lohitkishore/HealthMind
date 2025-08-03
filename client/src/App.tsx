@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { PatientProvider } from "@/context/patient-context";
 import NotFound from "@/pages/not-found";
+import Home from "@/pages/home";
 import Dashboard from "@/pages/dashboard";
 import UploadData from "@/pages/upload-data";
 import History from "@/pages/history";
@@ -13,7 +14,8 @@ import Settings from "@/pages/settings";
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Dashboard} />
+      <Route path="/" component={Home} />
+      <Route path="/dashboard" component={Dashboard} />
       <Route path="/upload" component={UploadData} />
       <Route path="/history" component={History} />
       <Route path="/settings" component={Settings} />

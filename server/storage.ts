@@ -32,6 +32,9 @@ export interface IStorage {
   getPatientAnalysisResults(patientId: number): Promise<AnalysisResult[]>;
   getPatientAnalysisHistory(patientName: string): Promise<AnalysisResult[]>;
   createAnalysisResult(analysis: InsertAnalysis): Promise<AnalysisResult>;
+  
+  // Admin operations
+  clearAllData(): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -120,6 +123,15 @@ export class DatabaseStorage implements IStorage {
       .values(insertAnalysis)
       .returning();
     return result;
+  }
+
+  // Admin operations
+  async clearAllData(): Promise<void> {
+    // Clear all analysis results first (due to foreign key constraints)
+    await db.delete(analysisResults);
+    // Clear all patients
+    await db.delete(patients);
+    // Note: We don't clear users as they may be needed for authentication
   }
 }
 
