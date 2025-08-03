@@ -40,6 +40,34 @@ export default function Dashboard() {
       <Navbar />
       
       <div className="container mx-auto px-4 py-6 max-w-7xl">
+        {/* View Toggle */}
+        <div className="mb-6">
+          <div className="flex items-center justify-center">
+            <div className="bg-white rounded-lg p-1 shadow-sm border border-slate-200">
+              <button
+                onClick={() => setCurrentView("doctor")}
+                className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+                  currentView === "doctor"
+                    ? "bg-blue-600 text-white shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                Doctor View
+              </button>
+              <button
+                onClick={() => setCurrentView("patient")}
+                className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+                  currentView === "patient"
+                    ? "bg-blue-600 text-white shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                Patient View
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Patient List Panel */}
           <div className="lg:col-span-1">

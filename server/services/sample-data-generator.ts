@@ -29,16 +29,40 @@ export class SampleDataGenerator {
     labData: LabData[];
     clinicalNotes: string;
     age: number;
+    geneticPredispositions: string[];
   } {
     const name = patientName || this.generateRandomPatientName();
     const currentYear = new Date().getFullYear();
     const startYear = yearRange ? yearRange[0] : currentYear - 2;
     const endYear = yearRange ? yearRange[1] : currentYear;
     
-    // Select a primary condition to influence the lab values
-    const condition = this.MEDICAL_CONDITIONS[Math.floor(Math.random() * this.MEDICAL_CONDITIONS.length)];
-    const age = Math.floor(Math.random() * 40) + 35; // Age between 35-75
+    // Generate realistic age between 30-80 as requested
+    const age = Math.floor(Math.random() * 51) + 30; // Age between 30-80
     const isMale = Math.random() > 0.5;
+    
+    // Generate genetic predispositions (0-2 conditions)
+    const geneticPredispositions: string[] = [];
+    const possiblePredispositions = ["ckd", "diabetes", "liver"];
+    const numPredispositions = Math.floor(Math.random() * 3); // 0, 1, or 2
+    
+    for (let i = 0; i < numPredispositions; i++) {
+      const predisposition = possiblePredispositions[Math.floor(Math.random() * possiblePredispositions.length)];
+      if (!geneticPredispositions.includes(predisposition)) {
+        geneticPredispositions.push(predisposition);
+      }
+    }
+    
+    // Select a primary condition to influence the lab values, considering genetic predispositions
+    let condition = this.MEDICAL_CONDITIONS[Math.floor(Math.random() * this.MEDICAL_CONDITIONS.length)];
+    
+    // If there are genetic predispositions, bias toward related conditions
+    if (geneticPredispositions.includes("diabetes") && Math.random() > 0.3) {
+      condition = this.MEDICAL_CONDITIONS.find(c => c.condition.includes("Diabetes")) || condition;
+    } else if (geneticPredispositions.includes("ckd") && Math.random() > 0.3) {
+      condition = this.MEDICAL_CONDITIONS.find(c => c.condition.includes("Kidney")) || condition;
+    } else if (geneticPredispositions.includes("liver") && Math.random() > 0.3) {
+      condition = this.MEDICAL_CONDITIONS.find(c => c.condition.includes("Liver")) || condition;
+    }
     
     // Generate lab data points over time
     const labData: LabData[] = [];
@@ -89,13 +113,14 @@ export class SampleDataGenerator {
     
     // Generate realistic clinical notes
     const symptoms = this.generateRealisticSymptoms(condition, age, isMale);
-    const clinicalNotes = this.generateClinicalNotes(name, age, isMale, condition, symptoms, labData);
+    const clinicalNotes = this.generateClinicalNotes(name, age, isMale, condition, symptoms, labData, geneticPredispositions);
     
     return {
       patientName: name,
       labData: labData.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()),
       clinicalNotes,
-      age
+      age,
+      geneticPredispositions
     };
   }
 
@@ -152,16 +177,29 @@ export class SampleDataGenerator {
     isMale: boolean, 
     condition: any, 
     symptoms: string[], 
-    labData: LabData[]
+    labData: LabData[],
+    geneticPredispositions: string[]
   ): string {
     const latestLab = labData[labData.length - 1];
     const gender = isMale ? "male" : "female";
+    
+    const geneticHistory = geneticPredispositions.length > 0 
+      ? `Strong family history of ${geneticPredispositions.map(p => {
+          switch(p) {
+            case 'ckd': return 'chronic kidney disease';
+            case 'diabetes': return 'type 2 diabetes';
+            case 'liver': return 'liver disease';
+            default: return p;
+          }
+        }).join(', ')}.`
+      : 'No significant family history of chronic diseases.';
     
     return `CLINICAL CONSULTATION NOTE
 
 Patient: ${name}
 Age: ${age} years old ${gender}
 Date: ${new Date().toLocaleDateString()}
+Genetic Risk Factors: ${geneticHistory}
 
 CHIEF COMPLAINT:
 Follow-up visit for ${condition.condition.toLowerCase()} management and routine health maintenance.
@@ -186,7 +224,8 @@ Extremities: ${latestLab.eGFR && latestLab.eGFR < 60 ? "Mild bilateral lower ext
 
 ASSESSMENT AND PLAN:
 ${condition.condition} - Current lab values show ${this.getLabInterpretation(latestLab)}. 
-Continue current management with close monitoring. Patient counseled on importance of medication compliance and lifestyle modifications.
+${geneticPredispositions.length > 0 ? `Given genetic predisposition to ${geneticPredispositions.join(', ')}, increased monitoring is warranted. ` : ''}Continue current management with close monitoring. Patient counseled on importance of medication compliance and lifestyle modifications.
+${geneticPredispositions.length > 0 ? 'Consider genetic counseling consultation. ' : ''}
 
 Next appointment: 3 months for follow-up labs and clinical assessment.
 

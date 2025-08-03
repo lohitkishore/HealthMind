@@ -1,7 +1,7 @@
 import { AIAnalysis, LabData } from "@shared/schema";
 
 export class GPTAnalyzer {
-  static analyzePatientData(labData: LabData[], clinicalNotes?: string): AIAnalysis {
+  static analyzePatientData(labData: LabData[], clinicalNotes?: string, age?: number, geneticPredispositions?: string[]): AIAnalysis {
     const symptoms: string[] = [];
     const keyFindings: string[] = [];
     
@@ -54,12 +54,39 @@ export class GPTAnalyzer {
       }
     }
     
-    // Generate clinical reasoning based on findings
-    let reasoning = "Based on the available data, ";
+    // Generate clinical reasoning based on findings, incorporating age and genetic factors
+    let reasoning = "Based on the available data";
+    if (age) reasoning += ` for this ${age}-year-old patient`;
+    if (geneticPredispositions && geneticPredispositions.length > 0) {
+      reasoning += ` with genetic predisposition to ${geneticPredispositions.join(', ')}`;
+    }
+    reasoning += ", ";
     
     const hasKidneyIssues = symptoms.some(s => s.includes("eGFR") || s.includes("creatinine") || s.includes("proteinuria"));
     const hasDiabetesIssues = symptoms.some(s => s.includes("HbA1c"));
     const hasLiverIssues = symptoms.some(s => s.includes("ALT"));
+    
+    // Consider age-related risk factors
+    let ageRiskFactors = "";
+    if (age && age > 65) {
+      ageRiskFactors = " Advanced age increases risk for progressive kidney disease and diabetes complications.";
+    } else if (age && age > 50) {
+      ageRiskFactors = " Age-related changes warrant careful monitoring for chronic disease progression.";
+    }
+    
+    // Consider genetic predisposition impact
+    let geneticRiskFactors = "";
+    if (geneticPredispositions && geneticPredispositions.length > 0) {
+      const predispositionText = geneticPredispositions.map(p => {
+        switch(p) {
+          case 'ckd': return 'chronic kidney disease';
+          case 'diabetes': return 'diabetes';
+          case 'liver': return 'liver disease';
+          default: return p;
+        }
+      }).join(' and ');
+      geneticRiskFactors = ` The genetic predisposition to ${predispositionText} significantly increases lifetime risk and necessitates aggressive preventive monitoring.`;
+    }
     
     if (hasKidneyIssues && hasDiabetesIssues) {
       reasoning += "the patient presents with multiple indicators of progressive chronic kidney disease, likely secondary to diabetic nephropathy. " +
@@ -73,9 +100,10 @@ export class GPTAnalyzer {
                   "Current glycemic control is suboptimal and requires intervention.";
     } else if (hasLiverIssues) {
       reasoning += "there are signs of liver inflammation that require further investigation and monitoring.";
-    } else {
-      reasoning += "the current results show generally stable parameters with some areas for continued monitoring.";
     }
+    
+    // Add age and genetic factors to reasoning
+    reasoning += ageRiskFactors + geneticRiskFactors;
     
     return {
       symptoms: symptoms.length > 0 ? symptoms : ["No significant abnormalities detected in current analysis"],

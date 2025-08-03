@@ -14,8 +14,10 @@ export const patients = pgTable("patients", {
   id: serial("id").primaryKey(),
   name: varchar("name", { length: 255 }).notNull(),
   dateOfBirth: timestamp("date_of_birth"),
+  age: integer("age"),
   gender: varchar("gender", { length: 10 }),
   medicalRecordNumber: varchar("medical_record_number", { length: 50 }),
+  geneticPredispositions: jsonb("genetic_predispositions").default('[]'),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -72,6 +74,20 @@ export const RiskScores = z.object({
   diabetes_score: z.number().min(0).max(1),
   liver: RiskLevel,
   liver_score: z.number().min(0).max(1),
+});
+
+// Genetic predisposition options
+export const GeneticPredisposition = z.enum([
+  "ckd",
+  "diabetes", 
+  "liver"
+]);
+
+export type GeneticPredisposition = z.infer<typeof GeneticPredisposition>;
+
+export const PatientDemographics = z.object({
+  age: z.number().min(18).max(120),
+  geneticPredispositions: z.array(GeneticPredisposition).default([]),
 });
 
 export const AIAnalysis = z.object({

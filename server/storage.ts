@@ -61,7 +61,10 @@ export class DatabaseStorage implements IStorage {
   async createPatient(patient: InsertPatient): Promise<Patient> {
     const [newPatient] = await db
       .insert(patients)
-      .values(patient)
+      .values({
+        ...patient,
+        geneticPredispositions: patient.geneticPredispositions || [],
+      })
       .returning();
     return newPatient;
   }

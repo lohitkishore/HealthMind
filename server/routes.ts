@@ -75,13 +75,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }];
       }
       
-      // Run AI analysis
-      const aiAnalysis = GPTAnalyzer.analyzePatientData(labData, clinicalNotes);
+      // Get patient information for enhanced analysis
+      let patientAge: number | undefined;
+      let patientGeneticPredispositions: string[] = [];
+      
+      // Try to get patient details if patient name is provided
+      const patientName = req.body.patientName;
+      if (patientName && patientName !== "Anonymous Patient") {
+        const patient = await storage.getPatientByName(patientName);
+        if (patient) {
+          patientAge = patient.age || undefined;
+          patientGeneticPredispositions = Array.isArray(patient.geneticPredispositions) ? patient.geneticPredispositions : [];
+        }
+      }
+      
+      // Run AI analysis with patient demographics
+      const aiAnalysis = GPTAnalyzer.analyzePatientData(labData, clinicalNotes, patientAge, patientGeneticPredispositions);
       
       // Handle patient information first
-      const patientName = req.body.patientName || "Anonymous Patient";
       let patientId = null;
-      let patientAge: number | undefined;
       
       // Try to find existing patient or create new one
       if (patientName && patientName !== "Anonymous Patient") {
@@ -164,8 +176,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const labData = sampleData.labData;
       const clinicalNotes = sampleData.clinicalNotes;
       
-      // Run AI analysis
-      const aiAnalysis = await GPTAnalyzer.analyzePatientData(labData, clinicalNotes);
+      // Run AI analysis with age and genetic predispositions
+      const aiAnalysis = await GPTAnalyzer.analyzePatientData(labData, clinicalNotes, sampleData.age, sampleData.geneticPredispositions);
       
       // Calculate patient age from sample data (generated patients have ages)
       const patientAge = sampleData.age;
@@ -184,7 +196,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (sampleData.patientName && sampleData.patientName !== "Anonymous Patient") {
         let patient = await storage.getPatientByName(sampleData.patientName);
         if (!patient) {
-          patient = await storage.createPatient({ name: sampleData.patientName });
+          patient = await storage.createPatient({ 
+            name: sampleData.patientName,
+            age: sampleData.age,
+            geneticPredispositions: sampleData.geneticPredispositions || []
+          });
         }
         patientId = patient.id;
       }
@@ -231,8 +247,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/patients", async (req, res) => {
     try {
-      const validatedPatient = insertPatientSchema.parse(req.body);
-      const patient = await storage.createPatient(validatedPatient);
+      const { name, age, geneticPredispositions } = req.body;
+      if (!name || typeof name !== "string" || name.trim() === "") {
+        return res.status(400).json({ error: "Patient name is required" });
+      }
+
+      const patientData: any = {
+        name: name.trim(),
+      };
+
+      if (age !== undefined) {
+        const parsedAge = parseInt(age);
+        if (isNaN(parsedAge) || parsedAge < 18 || parsedAge > 120) {
+          return res.status(400).json({ error: "Age must be between 18 and 120" });
+        }
+        patientData.age = parsedAge;
+      }
+
+      if (geneticPredispositions && Array.isArray(geneticPredispositions)) {
+        patientData.geneticPredispositions = geneticPredispositions;
+      }
+
+      const patient = await storage.createPatient(patientData);
       res.json(patient);
     } catch (error) {
       console.error("Error creating patient:", error);

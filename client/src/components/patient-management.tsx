@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -20,10 +21,13 @@ interface PatientManagementProps {
   onPatientSelect: (patientName: string) => void;
   onAnalysisComplete?: (analysisData: any) => void;
   selectedPatient?: string;
+  showPatientSelector?: boolean;
 }
 
-export default function PatientManagement({ onPatientSelect, onAnalysisComplete, selectedPatient }: PatientManagementProps) {
+export default function PatientManagement({ onPatientSelect, onAnalysisComplete, selectedPatient, showPatientSelector = true }: PatientManagementProps) {
   const [newPatientName, setNewPatientName] = useState("");
+  const [newPatientAge, setNewPatientAge] = useState("");
+  const [newPatientGeneticPredispositions, setNewPatientGeneticPredispositions] = useState<string[]>([]);
   const [showAddForm, setShowAddForm] = useState(false);
   const [labFile, setLabFile] = useState<File | null>(null);
   const [notesFile, setNotesFile] = useState<File | null>(null);
@@ -39,7 +43,7 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
   });
 
   const createPatientMutation = useMutation({
-    mutationFn: async (patientData: { name: string }) => {
+    mutationFn: async (patientData: { name: string; age?: number; geneticPredispositions?: string[] }) => {
       const response = await apiRequest("POST", "/api/patients", patientData);
       return await response.json();
     },
@@ -47,6 +51,8 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
       queryClient.invalidateQueries({ queryKey: ["/api/patients"] });
       onPatientSelect(newPatient.name);
       setNewPatientName("");
+      setNewPatientAge("");
+      setNewPatientGeneticPredispositions([]);
       setShowAddForm(false);
       toast({
         title: "Patient Created",
@@ -71,7 +77,30 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
       });
       return;
     }
-    createPatientMutation.mutate({ name: newPatientName.trim() });
+
+    const age = newPatientAge ? parseInt(newPatientAge) : undefined;
+    if (newPatientAge && (isNaN(age!) || age! < 18 || age! > 120)) {
+      toast({
+        title: "Invalid Age",
+        description: "Please enter a valid age between 18 and 120.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    createPatientMutation.mutate({ 
+      name: newPatientName.trim(),
+      age: age,
+      geneticPredispositions: newPatientGeneticPredispositions
+    });
+  };
+
+  const handleGeneticPredispositionChange = (predisposition: string, checked: boolean) => {
+    if (checked) {
+      setNewPatientGeneticPredispositions(prev => [...prev, predisposition]);
+    } else {
+      setNewPatientGeneticPredispositions(prev => prev.filter(p => p !== predisposition));
+    }
   };
 
   const handleCreatePatientWithData = async () => {
@@ -86,7 +115,12 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
 
     try {
       // First create the patient
-      const patientResponse = await apiRequest("POST", "/api/patients", { name: newPatientName.trim() });
+      const patientData = {
+        name: newPatientName.trim(),
+        age: newPatientAge ? parseInt(newPatientAge) : undefined,
+        geneticPredispositions: newPatientGeneticPredispositions
+      };
+      const patientResponse = await apiRequest("POST", "/api/patients", patientData);
       const newPatient = await patientResponse.json();
 
       // If files are provided, upload and analyze them
@@ -139,6 +173,8 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
       queryClient.invalidateQueries({ queryKey: ["/api/patients/name", newPatient.name, "history"] });
       onPatientSelect(newPatient.name);
       setNewPatientName("");
+      setNewPatientAge("");
+      setNewPatientGeneticPredispositions([]);
       setLabFile(null);
       setNotesFile(null);
       setLabDataMonth("");
@@ -245,17 +281,77 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
       <CardContent>
         {showAddForm && (
           <div className="mb-4 p-4 border border-slate-200 rounded-lg bg-slate-50">
-            <div className="space-y-4">
+            <h3 className="text-lg font-medium mb-4">Add New Patient</h3>
+            
+            {/* Patient Demographics Section */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
               <div>
                 <Label htmlFor="patientName">Patient Name</Label>
                 <Input
                   id="patientName"
+                  type="text"
                   value={newPatientName}
                   onChange={(e) => setNewPatientName(e.target.value)}
-                  placeholder="e.g., John Smith"
-                  onKeyPress={(e) => e.key === 'Enter' && handleCreatePatient()}
+                  placeholder="Enter patient name"
+                  className="mt-1"
                 />
               </div>
+              <div>
+                <Label htmlFor="patientAge">Age (18-120)</Label>
+                <Input
+                  id="patientAge"
+                  type="number"
+                  min="18"
+                  max="120"
+                  value={newPatientAge}
+                  onChange={(e) => setNewPatientAge(e.target.value)}
+                  placeholder="Enter age"
+                  className="mt-1"
+                />
+              </div>
+            </div>
+
+            {/* Genetic Predisposition Section */}
+            <div className="mb-6">
+              <Label className="text-base font-medium mb-3 block">
+                Genetic Predispositions (select all that apply)
+              </Label>
+              <div className="space-y-3">
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="ckd-predisposition"
+                    checked={newPatientGeneticPredispositions.includes("ckd")}
+                    onCheckedChange={(checked) => handleGeneticPredispositionChange("ckd", checked as boolean)}
+                  />
+                  <Label htmlFor="ckd-predisposition" className="text-sm">
+                    Genetically predisposed to Chronic Kidney Disease (CKD)
+                  </Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="diabetes-predisposition"
+                    checked={newPatientGeneticPredispositions.includes("diabetes")}
+                    onCheckedChange={(checked) => handleGeneticPredispositionChange("diabetes", checked as boolean)}
+                  />
+                  <Label htmlFor="diabetes-predisposition" className="text-sm">
+                    Genetically predisposed to Diabetes
+                  </Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="liver-predisposition"
+                    checked={newPatientGeneticPredispositions.includes("liver")}
+                    onCheckedChange={(checked) => handleGeneticPredispositionChange("liver", checked as boolean)}
+                  />
+                  <Label htmlFor="liver-predisposition" className="text-sm">
+                    Genetically predisposed to Liver Failure
+                  </Label>
+                </div>
+              </div>
+            </div>
+
+            {/* File Upload Section */}
+            <div className="space-y-4">
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-3">
