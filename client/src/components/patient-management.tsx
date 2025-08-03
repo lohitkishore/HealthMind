@@ -39,7 +39,7 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: patients = [], isLoading } = useQuery({
+  const { data: patients = [], isLoading } = useQuery<Patient[]>({
     queryKey: ["/api/patients"],
   });
 
@@ -232,7 +232,7 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
       queryClient.invalidateQueries({ queryKey: ["/api/patients"] });
       
       // If the deleted patient was selected, clear selection
-      const deletedPatient = patients.find(p => p.id === patientId);
+      const deletedPatient = patients.find((p: Patient) => p.id === patientId);
       if (deletedPatient && selectedPatient === deletedPatient.name) {
         onPatientSelect("");
       }
