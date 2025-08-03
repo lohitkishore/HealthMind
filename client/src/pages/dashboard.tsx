@@ -5,11 +5,17 @@ import DoctorView from "@/components/doctor-view";
 import PatientView from "@/components/patient-view";
 import { usePatient } from "@/context/patient-context";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { Patient } from "@shared/schema";
 
 export default function Dashboard() {
   const [currentView, setCurrentView] = useState<"doctor" | "patient">("doctor");
   const [isLoading, setIsLoading] = useState(false);
-  const { selectedPatient, analysisData, setAnalysisData } = usePatient();
+  const { selectedPatient, analysisData, setAnalysisData, setSelectedPatient } = usePatient();
+
+  // Fetch all patients for the dashboard list
+  const { data: patients = [], isLoading: patientsLoading } = useQuery({
+    queryKey: ["/api/patients"],
+  });
 
   // Fetch patient-specific analysis history when a patient is selected
   const { data: patientHistory } = useQuery({
