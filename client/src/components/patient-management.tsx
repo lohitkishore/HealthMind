@@ -22,9 +22,10 @@ interface PatientManagementProps {
   onAnalysisComplete?: (analysisData: any) => void;
   selectedPatient?: string;
   showPatientSelector?: boolean;
+  showEditMode?: boolean;
 }
 
-export default function PatientManagement({ onPatientSelect, onAnalysisComplete, selectedPatient, showPatientSelector = true }: PatientManagementProps) {
+export default function PatientManagement({ onPatientSelect, onAnalysisComplete, selectedPatient, showPatientSelector = true, showEditMode = false }: PatientManagementProps) {
   const [newPatientName, setNewPatientName] = useState("");
   const [newPatientAge, setNewPatientAge] = useState("");
   const [newPatientGeneticPredispositions, setNewPatientGeneticPredispositions] = useState<string[]>([]);

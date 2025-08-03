@@ -278,6 +278,65 @@ export default function PatientView({ analysisData, selectedPatient }: PatientVi
         </Card>
       )}
 
+      {/* Enhanced Lifestyle Recommendations */}
+      {displayData && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <svg className="w-5 h-5 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+                Personalized Lifestyle Changes
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {getLifestyleRecommendations(displayData.riskScores).map((rec, index) => (
+                  <div key={index} className="flex gap-3 p-3 bg-green-50 rounded-lg">
+                    <div className="text-green-600 mt-1">•</div>
+                    <div>
+                      <h4 className="font-medium text-green-900">{rec.title}</h4>
+                      <p className="text-sm text-green-700">{rec.description}</p>
+                      <p className="text-xs text-green-600 mt-1">{rec.impact}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <svg className="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" clipRule="evenodd" />
+                </svg>
+                How You Compare to Average Americans
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {getComparisonWithAverageAmericans(displayData).map((comparison, index) => (
+                  <div key={index} className="flex justify-between items-center p-3 bg-slate-50 rounded-lg">
+                    <div>
+                      <h4 className="font-medium text-slate-900">{comparison.metric}</h4>
+                      <p className="text-sm text-slate-600">Your value: {comparison.yourValue}</p>
+                    </div>
+                    <div className="text-right">
+                      <div className={`text-lg font-bold ${comparison.status === 'better' ? 'text-green-600' : comparison.status === 'worse' ? 'text-red-600' : 'text-yellow-600'}`}>
+                        {comparison.status === 'better' ? '↑' : comparison.status === 'worse' ? '↓' : '→'}
+                      </div>
+                      <p className="text-xs text-slate-500">vs. {comparison.averageValue}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
       {/* Simple Progress Information */}
       {displayData && displayData.labData && (
         <Card>
@@ -320,4 +379,90 @@ export default function PatientView({ analysisData, selectedPatient }: PatientVi
       )}
     </div>
   );
+
+  // Helper functions for enhanced patient view
+  function getLifestyleRecommendations(riskScores: any) {
+    const recommendations = [];
+    
+    if (riskScores.ckd === 'HIGH' || riskScores.ckd === 'MODERATE') {
+      recommendations.push({
+        title: "Kidney-Friendly Diet",
+        description: "Limit sodium to 2,300mg daily and monitor protein intake. Focus on fresh fruits and vegetables.",
+        impact: "Can slow kidney disease progression by up to 30%"
+      });
+    }
+    
+    if (riskScores.diabetes === 'HIGH' || riskScores.diabetes === 'MODERATE') {
+      recommendations.push({
+        title: "Blood Sugar Management",
+        description: "Aim for 150 minutes of moderate exercise weekly and monitor carbohydrate intake.",
+        impact: "Regular exercise can lower A1C by 0.5-1.0%"
+      });
+    }
+    
+    if (riskScores.liver === 'HIGH' || riskScores.liver === 'MODERATE') {
+      recommendations.push({
+        title: "Liver Health",
+        description: "Limit alcohol consumption and maintain a healthy weight through balanced nutrition.",
+        impact: "Weight loss of 5-10% can significantly improve liver health"
+      });
+    }
+    
+    // General recommendations
+    recommendations.push({
+      title: "Stay Hydrated",
+      description: "Drink 8-10 glasses of water daily to support kidney function and overall health.",
+      impact: "Proper hydration supports all organ systems"
+    });
+    
+    return recommendations.slice(0, 4); // Limit to 4 recommendations
+  }
+  
+  function getComparisonWithAverageAmericans(analysisData: any) {
+    const comparisons = [];
+    
+    if (analysisData.labData && analysisData.labData.length > 0) {
+      const latestLab = analysisData.labData[analysisData.labData.length - 1];
+      
+      if (latestLab.eGFR) {
+        const eGFR = parseFloat(latestLab.eGFR);
+        comparisons.push({
+          metric: "Kidney Function (eGFR)",
+          yourValue: `${eGFR} mL/min/1.73m²`,
+          averageValue: "90-120 (normal)",
+          status: eGFR >= 90 ? 'better' : eGFR >= 60 ? 'similar' : 'worse'
+        });
+      }
+      
+      if (latestLab.hbA1c) {
+        const hbA1c = parseFloat(latestLab.hbA1c);
+        comparisons.push({
+          metric: "Blood Sugar Control (A1C)",
+          yourValue: `${hbA1c}%`,
+          averageValue: "5.7% (average American)",
+          status: hbA1c < 5.7 ? 'better' : hbA1c < 6.5 ? 'similar' : 'worse'
+        });
+      }
+      
+      if (latestLab.creatinine) {
+        const creatinine = parseFloat(latestLab.creatinine);
+        comparisons.push({
+          metric: "Kidney Waste Filtering",
+          yourValue: `${creatinine} mg/dL`,
+          averageValue: "0.6-1.2 mg/dL (normal)",
+          status: creatinine <= 1.2 ? 'better' : creatinine <= 1.5 ? 'similar' : 'worse'
+        });
+      }
+    }
+    
+    // Add some general health comparisons
+    comparisons.push({
+      metric: "Health Monitoring",
+      yourValue: "Active tracking",
+      averageValue: "Most Americans check health 1x/year",
+      status: 'better'
+    });
+    
+    return comparisons;
+  }
 }

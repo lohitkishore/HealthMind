@@ -18,7 +18,6 @@ interface AppSettings {
   aiModel: 'fast' | 'accurate';
   llmProvider: 'openai' | 'gemini';
   theme: 'light' | 'dark';
-  layout: 'horizontal' | 'vertical';
   demoMode: boolean;
   csvColumnMapping: {
     date: string;
@@ -34,7 +33,6 @@ const defaultSettings: AppSettings = {
   aiModel: 'fast',
   llmProvider: 'openai',
   theme: 'light',
-  layout: 'horizontal',
   demoMode: true,
   csvColumnMapping: {
     date: 'date',
@@ -64,6 +62,15 @@ export default function Settings() {
       }
     }
   }, []);
+
+  // Apply theme to document element
+  useEffect(() => {
+    if (settings.theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [settings.theme]);
 
   // Save settings to localStorage
   const saveSettings = () => {
@@ -119,7 +126,7 @@ export default function Settings() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
       <Navbar />
       <div className="container mx-auto p-6 max-w-4xl">
       <div className="flex items-center gap-3 mb-8">
@@ -243,29 +250,7 @@ export default function Settings() {
               />
             </div>
 
-            <Separator />
 
-            {/* Layout Options */}
-            <div className="space-y-3">
-              <Label className="text-base font-medium">Navigation Layout</Label>
-              <RadioGroup
-                value={settings.layout}
-                onValueChange={(value: 'horizontal' | 'vertical') => updateSetting('layout', value)}
-                className="flex gap-6"
-              >
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="horizontal" id="horizontal" />
-                  <Label htmlFor="horizontal">Horizontal Menu</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="vertical" id="vertical" />
-                  <Label htmlFor="vertical">Vertical Sidebar</Label>
-                </div>
-              </RadioGroup>
-              <p className="text-sm text-muted-foreground">
-                Choose your preferred navigation menu layout
-              </p>
-            </div>
           </CardContent>
         </Card>
 

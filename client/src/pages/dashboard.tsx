@@ -36,7 +36,7 @@ export default function Dashboard() {
   }, [selectedPatient, patientHistory, setAnalysisData]);
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
       <Navbar />
       
       <div className="container mx-auto px-4 py-6 max-w-7xl">
