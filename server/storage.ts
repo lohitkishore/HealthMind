@@ -24,6 +24,7 @@ export interface IStorage {
   getPatient(id: number): Promise<Patient | undefined>;
   getPatientByName(name: string): Promise<Patient | undefined>;
   getAllPatients(): Promise<Patient[]>;
+  deletePatient(id: number): Promise<void>;
   
   // Analysis operations
   getAnalysisResult(id: string): Promise<AnalysisResult | undefined>;
@@ -74,6 +75,13 @@ export class DatabaseStorage implements IStorage {
 
   async getAllPatients(): Promise<Patient[]> {
     return await db.select().from(patients).orderBy(desc(patients.createdAt));
+  }
+
+  async deletePatient(id: number): Promise<void> {
+    // First delete all analysis results associated with this patient
+    await db.delete(analysisResults).where(eq(analysisResults.patientId, id));
+    // Then delete the patient
+    await db.delete(patients).where(eq(patients.id, id));
   }
 
   // Analysis operations

@@ -185,6 +185,41 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
     }
   };
 
+  const deletePatientMutation = useMutation({
+    mutationFn: async (patientId: number) => {
+      const response = await apiRequest("DELETE", `/api/patients/${patientId}`, {});
+      return response.json();
+    },
+    onSuccess: (data, patientId) => {
+      // Refresh patient list
+      queryClient.invalidateQueries({ queryKey: ["/api/patients"] });
+      
+      // If the deleted patient was selected, clear selection
+      const deletedPatient = patients.find(p => p.id === patientId);
+      if (deletedPatient && selectedPatient === deletedPatient.name) {
+        onPatientSelect("");
+      }
+      
+      toast({
+        title: "Patient Deleted",
+        description: "Patient and all associated data have been removed.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to delete patient",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleDeletePatient = (patientId: number, patientName: string) => {
+    if (window.confirm(`Are you sure you want to delete ${patientName}? This will also delete all their analysis results. This action cannot be undone.`)) {
+      deletePatientMutation.mutate(patientId);
+    }
+  };
+
   return (
     <Card className="mb-6">
       <CardHeader>
@@ -390,20 +425,41 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
               </div>
             ) : (
               patients.map((patient: Patient) => (
-                <button
+                <div
                   key={patient.id}
-                  onClick={() => onPatientSelect(patient.name)}
-                  className={`p-3 text-left border rounded-lg transition-colors ${
+                  className={`relative group border rounded-lg transition-colors ${
                     selectedPatient === patient.name
-                      ? "border-blue-600 bg-blue-50 text-blue-800"
-                      : "border-slate-200 hover:border-blue-300 hover:bg-blue-50"
+                      ? "border-blue-600 bg-blue-50"
+                      : "border-slate-200 hover:border-blue-300"
                   }`}
                 >
-                  <div className="font-medium">{patient.name}</div>
-                  <div className="text-xs text-slate-500 mt-1">
-                    Added: {new Date(patient.createdAt).toLocaleDateString()}
-                  </div>
-                </button>
+                  <button
+                    onClick={() => onPatientSelect(patient.name)}
+                    className={`w-full p-3 text-left transition-colors ${
+                      selectedPatient === patient.name
+                        ? "text-blue-800"
+                        : "hover:bg-blue-50"
+                    }`}
+                  >
+                    <div className="font-medium pr-8">{patient.name}</div>
+                    <div className="text-xs text-slate-500 mt-1">
+                      Added: {new Date(patient.createdAt).toLocaleDateString()}
+                    </div>
+                  </button>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDeletePatient(patient.id, patient.name);
+                    }}
+                    disabled={deletePatientMutation.isPending}
+                    className="absolute top-2 right-2 p-1 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded opacity-0 group-hover:opacity-100 transition-opacity"
+                    title="Delete patient"
+                  >
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                  </button>
+                </div>
               ))
             )}
           </div>
