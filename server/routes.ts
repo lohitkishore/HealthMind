@@ -78,18 +78,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Run AI analysis
       const aiAnalysis = GPTAnalyzer.analyzePatientData(labData, clinicalNotes);
       
-      // Calculate risk scores
-      const riskScores = RiskDetector.calculateRiskScores(labData, aiAnalysis);
-      
-      // Generate recommendations
-      const recommendations = RiskDetector.generateRecommendations(riskScores, labData);
-      
-      // Calculate feature importance
-      const featureImportance = RiskDetector.calculateFeatureImportance(labData, riskScores);
-      
-      // Handle patient information
+      // Handle patient information first
       const patientName = req.body.patientName || "Anonymous Patient";
       let patientId = null;
+      let patientAge: number | undefined;
       
       // Try to find existing patient or create new one
       if (patientName && patientName !== "Anonymous Patient") {
@@ -99,6 +91,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
         patientId = patient.id;
       }
+      
+      // Calculate patient age if we have the patient
+      if (patientId) {
+        const patient = await storage.getPatient(patientId);
+        if (patient?.dateOfBirth) {
+          const today = new Date();
+          const birthDate = new Date(patient.dateOfBirth);
+          patientAge = today.getFullYear() - birthDate.getFullYear();
+          const monthDiff = today.getMonth() - birthDate.getMonth();
+          if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+            patientAge--;
+          }
+        }
+      }
+      
+      // Calculate risk scores with age factor
+      const riskScores = RiskDetector.calculateRiskScores(labData, patientAge);
+      
+      // Generate recommendations
+      const recommendations = RiskDetector.generateRecommendations(riskScores, labData);
+      
+      // Calculate feature importance
+      const featureImportance = RiskDetector.calculateFeatureImportance(labData, riskScores, patientAge);
+      
+
 
       // Save analysis result
       const analysisData = {
@@ -150,14 +167,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Run AI analysis
       const aiAnalysis = await GPTAnalyzer.analyzePatientData(labData, clinicalNotes);
       
-      // Calculate risk scores
-      const riskScores = RiskDetector.calculateRiskScores(labData, aiAnalysis);
+      // Calculate patient age from sample data (generated patients have ages)
+      const patientAge = sampleData.age;
+      
+      // Calculate risk scores with age factor
+      const riskScores = RiskDetector.calculateRiskScores(labData, patientAge);
       
       // Generate recommendations
       const recommendations = RiskDetector.generateRecommendations(riskScores, labData);
       
       // Calculate feature importance
-      const featureImportance = RiskDetector.calculateFeatureImportance(labData, riskScores);
+      const featureImportance = RiskDetector.calculateFeatureImportance(labData, riskScores, patientAge);
       
       // Handle patient information
       let patientId = null;

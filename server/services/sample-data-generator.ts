@@ -28,6 +28,7 @@ export class SampleDataGenerator {
     patientName: string;
     labData: LabData[];
     clinicalNotes: string;
+    age: number;
   } {
     const name = patientName || this.generateRandomPatientName();
     const currentYear = new Date().getFullYear();
@@ -93,7 +94,8 @@ export class SampleDataGenerator {
     return {
       patientName: name,
       labData: labData.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()),
-      clinicalNotes
+      clinicalNotes,
+      age
     };
   }
 
@@ -169,9 +171,9 @@ ${symptoms.join(". ")}. Patient has been managing ${condition.condition.toLowerC
 
 REVIEW OF SYSTEMS:
 Constitutional: Denies fever, chills, or night sweats
-Cardiovascular: ${latestLab.eGFR < 60 ? "Reports mild edema" : "No chest pain or palpitations"}
-Genitourinary: ${latestLab.proteinuria !== "Negative" ? "Some foamy urine noted" : "No urinary symptoms"}
-Endocrine: ${latestLab.hbA1c > 7.0 ? "Some polyuria and polydipsia" : "No polyuria or polydipsia"}
+Cardiovascular: ${latestLab.eGFR && latestLab.eGFR < 60 ? "Reports mild edema" : "No chest pain or palpitations"}
+Genitourinary: ${latestLab.proteinuria && latestLab.proteinuria !== "Negative" ? "Some foamy urine noted" : "No urinary symptoms"}
+Endocrine: ${latestLab.hbA1c && latestLab.hbA1c > 7.0 ? "Some polyuria and polydipsia" : "No polyuria or polydipsia"}
 
 PHYSICAL EXAMINATION:
 Vital Signs: BP ${latestLab.bloodPressure}, HR 72, Temp 98.6°F
@@ -180,7 +182,7 @@ HEENT: No scleral icterus, mucous membranes moist
 Cardiovascular: Regular rate and rhythm, no murmurs
 Pulmonary: Clear to auscultation bilaterally
 Abdomen: Soft, non-tender, no hepatosplenomegaly
-Extremities: ${latestLab.eGFR < 60 ? "Mild bilateral lower extremity edema" : "No edema"}
+Extremities: ${latestLab.eGFR && latestLab.eGFR < 60 ? "Mild bilateral lower extremity edema" : "No edema"}
 
 ASSESSMENT AND PLAN:
 ${condition.condition} - Current lab values show ${this.getLabInterpretation(latestLab)}. 
@@ -195,19 +197,19 @@ Internal Medicine`;
   private static getLabInterpretation(lab: LabData): string {
     const interpretations = [];
     
-    if (lab.eGFR < 60) {
+    if (lab.eGFR && lab.eGFR < 60) {
       interpretations.push(`reduced kidney function (eGFR ${lab.eGFR})`);
-    } else if (lab.eGFR < 90) {
+    } else if (lab.eGFR && lab.eGFR < 90) {
       interpretations.push(`mildly decreased kidney function (eGFR ${lab.eGFR})`);
     }
     
-    if (lab.hbA1c > 7.0) {
+    if (lab.hbA1c && lab.hbA1c > 7.0) {
       interpretations.push(`suboptimal diabetes control (HbA1c ${lab.hbA1c}%)`);
-    } else if (lab.hbA1c > 6.5) {
+    } else if (lab.hbA1c && lab.hbA1c > 6.5) {
       interpretations.push(`borderline diabetes control (HbA1c ${lab.hbA1c}%)`);
     }
     
-    if (lab.alt > 60) {
+    if (lab.alt && lab.alt > 60) {
       interpretations.push(`elevated liver enzymes (ALT ${lab.alt})`);
     }
     

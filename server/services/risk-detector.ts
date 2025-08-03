@@ -1,11 +1,23 @@
 import { RiskScores, RiskLevel, FeatureImportance, Recommendation, LabData } from "@shared/schema";
 
 export class RiskDetector {
-  static calculateRiskScores(labData: LabData[]): RiskScores {
+  static calculateRiskScores(labData: LabData[], patientAge?: number): RiskScores {
     const latestLab = labData[labData.length - 1];
     
+    // Calculate age-based risk multiplier (higher age = higher baseline risk)
+    const getAgeRiskMultiplier = (age?: number): number => {
+      if (!age) return 0; // No age data = no additional risk
+      if (age >= 75) return 0.15; // High risk for elderly
+      if (age >= 65) return 0.12; // Moderate-high risk
+      if (age >= 55) return 0.08; // Moderate risk 
+      if (age >= 45) return 0.05; // Slight risk increase
+      return 0; // Low baseline risk for younger patients
+    };
+    
+    const ageRiskBoost = getAgeRiskMultiplier(patientAge);
+    
     // CKD Risk Calculation
-    let ckdScore = 0;
+    let ckdScore = ageRiskBoost; // Start with age-based baseline risk
     if (latestLab.eGFR) {
       if (latestLab.eGFR < 30) ckdScore += 0.4;
       else if (latestLab.eGFR < 45) ckdScore += 0.3;
@@ -23,8 +35,14 @@ export class RiskDetector {
       ckdScore += 0.2;
     }
     
+    // Additional age-specific CKD risk factors
+    if (patientAge && patientAge >= 65) {
+      // Elderly patients have higher CKD risk even with normal values
+      if (latestLab.eGFR && latestLab.eGFR < 90) ckdScore += 0.05;
+    }
+    
     // Diabetes Risk Calculation
-    let diabetesScore = 0;
+    let diabetesScore = ageRiskBoost * 0.8; // Age affects diabetes risk slightly less than CKD
     if (latestLab.hbA1c) {
       if (latestLab.hbA1c > 9.0) diabetesScore += 0.4;
       else if (latestLab.hbA1c > 8.0) diabetesScore += 0.3;
@@ -37,12 +55,24 @@ export class RiskDetector {
       diabetesScore += 0.1;
     }
     
+    // Age-specific diabetes complications risk
+    if (patientAge && patientAge >= 60 && latestLab.hbA1c && latestLab.hbA1c > 6.5) {
+      // Older diabetics have higher complication risks
+      diabetesScore += 0.05;
+    }
+    
     // Liver Risk Calculation
-    let liverScore = 0;
+    let liverScore = ageRiskBoost * 0.6; // Age affects liver disease risk but less dramatically
     if (latestLab.alt) {
       if (latestLab.alt > 100) liverScore += 0.3;
       else if (latestLab.alt > 60) liverScore += 0.2;
       else if (latestLab.alt > 40) liverScore += 0.1;
+    }
+    
+    // Age-specific liver considerations
+    if (patientAge && patientAge >= 70) {
+      // Elderly patients may have reduced liver reserve
+      if (latestLab.alt && latestLab.alt > 30) liverScore += 0.03;
     }
     
     // Cap scores at 1.0
@@ -191,7 +221,7 @@ export class RiskDetector {
     return recommendations.sort((a, b) => parseInt(a.priority) - parseInt(b.priority));
   }
   
-  static calculateFeatureImportance(labData: LabData[], riskScores: RiskScores): FeatureImportance[] {
+  static calculateFeatureImportance(labData: LabData[], riskScores: RiskScores, patientAge?: number): FeatureImportance[] {
     const latestLab = labData[labData.length - 1];
     const features: FeatureImportance[] = [];
     
@@ -223,8 +253,19 @@ export class RiskDetector {
       features.push({ feature: "ALT", importance });
     }
     
-    // Add demographic factors with lower importance
-    features.push({ feature: "Age", importance: 0.38 });
+    // Add age as a feature with importance based on actual age
+    if (patientAge) {
+      let ageImportance = 0.25; // Base importance
+      if (patientAge >= 75) ageImportance = 0.65; // Very important for elderly
+      else if (patientAge >= 65) ageImportance = 0.55; // Important for seniors
+      else if (patientAge >= 55) ageImportance = 0.40; // Moderate importance
+      else if (patientAge >= 45) ageImportance = 0.30; // Some importance
+      
+      features.push({ feature: `Age (${patientAge} years)`, importance: ageImportance });
+    } else {
+      features.push({ feature: "Age (Unknown)", importance: 0.15 });
+    }
+    
     features.push({ feature: "Blood Pressure", importance: 0.25 });
     
     return features.sort((a, b) => b.importance - a.importance);
