@@ -3,6 +3,7 @@ import { createContext, useContext, useState, ReactNode } from "react";
 interface PatientContextType {
   selectedPatient: string;
   setSelectedPatient: (patient: string) => void;
+  selectPatient: (patient: string) => void;
   analysisData: any;
   setAnalysisData: (data: any) => void;
 }
@@ -17,6 +18,7 @@ export function PatientProvider({ children }: { children: ReactNode }) {
     <PatientContext.Provider value={{
       selectedPatient,
       setSelectedPatient,
+      selectPatient: setSelectedPatient,
       analysisData,
       setAnalysisData
     }}>

@@ -2,15 +2,24 @@ import { useQuery } from "@tanstack/react-query";
 import Navbar from "@/components/navbar";
 import { usePatient } from "@/context/patient-context";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-// import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
 
 export default function History() {
-  const { selectedPatient } = usePatient();
+  const { selectedPatient, selectPatient } = usePatient();
+
+  // Get all patients for selection
+  const { data: allPatients = [] } = useQuery({
+    queryKey: ["/api/patients"],
+  });
 
   const { data: patientHistory = [], isLoading } = useQuery({
     queryKey: ["/api/patients/name", selectedPatient, "history"],
     enabled: !!selectedPatient,
   });
+
+  // Sort patients alphabetically 
+  const sortedPatients = Array.isArray(allPatients) ? [...allPatients].sort((a: any, b: any) => a.name.localeCompare(b.name)) : [];
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -23,7 +32,8 @@ export default function History() {
     });
   };
 
-  const getRiskBadgeColor = (risk: string) => {
+  const getRiskBadgeColor = (risk: string | undefined) => {
+    if (!risk) return 'bg-gray-100 text-gray-800 border-gray-200';
     switch (risk.toLowerCase()) {
       case 'low': return 'bg-green-100 text-green-800 border-green-200';
       case 'moderate': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
@@ -47,13 +57,32 @@ export default function History() {
             </CardTitle>
           </CardHeader>
           <CardContent>
+            {/* Patient Selection */}
+            <div className="mb-6">
+              <Label htmlFor="patient-select" className="text-base font-medium mb-3 block">
+                Select Patient
+              </Label>
+              <Select value={selectedPatient || ""} onValueChange={selectPatient}>
+                <SelectTrigger className="w-full max-w-md">
+                  <SelectValue placeholder="Choose a patient to view their history" />
+                </SelectTrigger>
+                <SelectContent>
+                  {sortedPatients.map((patient) => (
+                    <SelectItem key={patient.id} value={patient.name}>
+                      {patient.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
             {!selectedPatient ? (
               <div className="text-center py-8">
                 <svg className="w-16 h-16 mx-auto text-slate-300 mb-4" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
                 </svg>
                 <h3 className="text-lg font-medium text-slate-900 mb-2">No Patient Selected</h3>
-                <p className="text-slate-600">Please select a patient from the Upload Data page to view their history.</p>
+                <p className="text-slate-600">Please select a patient from the dropdown above to view their history.</p>
               </div>
             ) : (
               <div>
@@ -62,7 +91,7 @@ export default function History() {
                     History for {selectedPatient}
                   </h2>
                   <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 border border-blue-200">
-                    {patientHistory.length} {patientHistory.length === 1 ? 'Entry' : 'Entries'}
+                    {Array.isArray(patientHistory) ? patientHistory.length : 0} {Array.isArray(patientHistory) && patientHistory.length === 1 ? 'Entry' : 'Entries'}
                   </span>
                 </div>
 
@@ -71,7 +100,7 @@ export default function History() {
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
                     <p className="text-slate-600">Loading patient history...</p>
                   </div>
-                ) : patientHistory.length === 0 ? (
+                ) : !Array.isArray(patientHistory) || patientHistory.length === 0 ? (
                   <div className="text-center py-8">
                     <svg className="w-16 h-16 mx-auto text-slate-300 mb-4" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M4 4a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2H4zm0 2v8h12V6H4z" clipRule="evenodd" />
@@ -81,11 +110,11 @@ export default function History() {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {patientHistory.map((entry: any, index: number) => (
+                    {Array.isArray(patientHistory) && patientHistory.map((entry: any, index: number) => (
                       <Card key={entry.id} className="border-l-4 border-l-blue-500">
                         <CardHeader className="pb-3">
                           <div className="flex items-center justify-between">
-                            <CardTitle className="text-lg">Analysis #{patientHistory.length - index}</CardTitle>
+                            <CardTitle className="text-lg">Analysis #{Array.isArray(patientHistory) ? patientHistory.length - index : index + 1}</CardTitle>
                             <div className="text-sm text-slate-500">
                               {formatDate(entry.createdAt)}
                             </div>
@@ -125,8 +154,8 @@ export default function History() {
                                     <span className="text-sm text-slate-600 capitalize">
                                       {condition.replace(/([A-Z])/g, ' $1').trim()}
                                     </span>
-                                    <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium border ${getRiskBadgeColor(risk.risk)}`}>
-                                      {risk.risk}
+                                    <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium border ${getRiskBadgeColor(risk?.risk)}`}>
+                                      {risk?.risk || 'Unknown'}
                                     </span>
                                   </div>
                                 ))}

@@ -77,7 +77,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAllPatients(): Promise<Patient[]> {
-    return await db.select().from(patients).orderBy(desc(patients.createdAt));
+    return await db.select().from(patients).orderBy(patients.name);
   }
 
   async deletePatient(id: number): Promise<void> {
