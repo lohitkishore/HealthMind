@@ -3,14 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import Navbar from "@/components/navbar";
 import DoctorView from "@/components/doctor-view";
 import PatientView from "@/components/patient-view";
-import PatientManagement from "@/components/patient-management";
-import { Card, CardContent } from "@/components/ui/card";
+import { usePatient } from "@/context/patient-context";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function Dashboard() {
   const [currentView, setCurrentView] = useState<"doctor" | "patient">("doctor");
-  const [analysisData, setAnalysisData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedPatient, setSelectedPatient] = useState<string>("");
+  const { selectedPatient, analysisData, setAnalysisData } = usePatient();
 
   // Fetch patient-specific analysis history when a patient is selected
   const { data: patientHistory } = useQuery({
@@ -28,62 +27,91 @@ export default function Dashboard() {
       // Clear analysis data when no patient is selected
       setAnalysisData(null);
     }
-  }, [selectedPatient, patientHistory]);
-
-  const handleAnalysisComplete = (data: any) => {
-    setAnalysisData(data);
-  };
+  }, [selectedPatient, patientHistory, setAnalysisData]);
 
   return (
     <div className="min-h-screen bg-slate-50">
       <Navbar />
       
       <div className="container mx-auto px-4 py-6 max-w-7xl">
-        {/* View Toggle Tabs */}
-        <div className="tabs tabs-boxed mb-6 w-fit bg-white p-1 shadow-sm">
-          <button
-            className={`tab tab-lg flex items-center gap-2 ${
-              currentView === "doctor" ? "tab-active" : ""
-            }`}
-            onClick={() => setCurrentView("doctor")}
-          >
-            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
-            </svg>
-            Doctor View
-          </button>
-          <button
-            className={`tab tab-lg flex items-center gap-2 ${
-              currentView === "patient" ? "tab-active" : ""
-            }`}
-            onClick={() => setCurrentView("patient")}
-          >
-            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
-            </svg>
-            Patient View
-          </button>
-        </div>
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <svg className="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M2 10a8 8 0 018-8v8h8a8 8 0 11-16 0z" />
+                <path d="M12 2.252A8.014 8.014 0 0117.748 8H12V2.252z" />
+              </svg>
+              Dashboard
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {!selectedPatient ? (
+              <div className="text-center py-8">
+                <svg className="w-16 h-16 mx-auto text-slate-300 mb-4" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+                </svg>
+                <h3 className="text-lg font-medium text-slate-900 mb-2">No Patient Selected</h3>
+                <p className="text-slate-600 mb-4">Please select a patient from the Upload Data page to view their analysis dashboard.</p>
+                <a href="/upload" className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                  </svg>
+                  Go to Upload Data
+                </a>
+              </div>
+            ) : (
+              <div>
+                <div className="mb-6">
+                  <h2 className="text-xl font-semibold text-slate-900 mb-2">
+                    Patient: {selectedPatient}
+                  </h2>
+                  <p className="text-slate-600">
+                    View detailed analysis and risk assessment data for this patient.
+                  </p>
+                </div>
 
-        {/* Patient Management */}
-        <PatientManagement 
-          onPatientSelect={setSelectedPatient}
-          onAnalysisComplete={handleAnalysisComplete}
-          selectedPatient={selectedPatient}
-        />
+                {/* View Toggle Tabs */}
+                <div className="tabs tabs-boxed mb-6 w-fit bg-white p-1 shadow-sm">
+                  <button
+                    className={`tab tab-lg flex items-center gap-2 ${
+                      currentView === "doctor" ? "tab-active" : ""
+                    }`}
+                    onClick={() => setCurrentView("doctor")}
+                  >
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+                    </svg>
+                    Doctor View
+                  </button>
+                  <button
+                    className={`tab tab-lg flex items-center gap-2 ${
+                      currentView === "patient" ? "tab-active" : ""
+                    }`}
+                    onClick={() => setCurrentView("patient")}
+                  >
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+                    </svg>
+                    Patient View
+                  </button>
+                </div>
 
-        {currentView === "doctor" ? (
-          <DoctorView
-            analysisData={analysisData}
-            isLoading={isLoading}
-            selectedPatient={selectedPatient}
-          />
-        ) : (
-          <PatientView 
-            analysisData={analysisData} 
-            selectedPatient={selectedPatient}
-          />
-        )}
+                {currentView === "doctor" ? (
+                  <DoctorView
+                    analysisData={analysisData}
+                    isLoading={isLoading}
+                    selectedPatient={selectedPatient}
+                  />
+                ) : (
+                  <PatientView 
+                    analysisData={analysisData} 
+                    selectedPatient={selectedPatient}
+                  />
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Loading Modal */}
         {isLoading && (
