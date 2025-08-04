@@ -88,6 +88,8 @@ export default function EnhancedPatientHistory({ patientName }: EnhancedPatientH
     );
   }
 
+  const typedPatientHistory = Array.isArray(history) ? history : [];
+  
   if (!typedPatientHistory.length) {
     return (
       <Card>
