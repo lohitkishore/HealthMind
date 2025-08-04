@@ -191,22 +191,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const historicalEntries = [];
         const labDataChunks = SampleDataGenerator.chunkLabDataByTimeperiod(sampleData.labData);
         
-        for (const labChunk of labDataChunks) {
+        for (let chunkIndex = 0; chunkIndex < labDataChunks.length; chunkIndex++) {
+          const labChunk = labDataChunks[chunkIndex];
           const aiAnalysis = await GPTAnalyzer.analyzePatientData(labChunk, sampleData.clinicalNotes, sampleData.age, sampleData.geneticPredispositions);
           const riskScores = RiskDetector.calculateRiskScores(labChunk, sampleData.age);
           const recommendations = RiskDetector.generateRecommendations(riskScores, labChunk);
           const featureImportance = RiskDetector.calculateFeatureImportance(labChunk, riskScores, sampleData.age);
+
+          // Calculate realistic analysis date based on lab data
+          const chunkDate = labChunk.length > 0 ? new Date(labChunk[labChunk.length - 1].date) : new Date();
+          chunkDate.setHours(Math.floor(Math.random() * 12) + 8); // Random business hours
+          chunkDate.setMinutes(Math.floor(Math.random() * 60));
 
           const analysisData = {
             userId: null,
             patientId: patient.id,
             patientName: sampleData.patientName,
             labData: labChunk,
-            clinicalNotes: sampleData.clinicalNotes,
+            clinicalNotes: SampleDataGenerator.generateEnhancedClinicalNotes(
+              sampleData.patientName,
+              sampleData.age,
+              Math.random() > 0.5,
+              { condition: "Follow-up Assessment" },
+              [`Visit ${chunkIndex + 1} assessment`],
+              labChunk,
+              sampleData.geneticPredispositions,
+              chunkIndex + 1
+            ),
             riskScores: riskScores,
             aiAnalysis: aiAnalysis,
             recommendations: recommendations,
             featureImportance: featureImportance,
+            analysisDate: chunkDate,
           };
 
           const validatedData = insertAnalysisSchema.parse(analysisData);

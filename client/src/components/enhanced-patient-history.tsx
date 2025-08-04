@@ -55,6 +55,7 @@ export default function EnhancedPatientHistory({ patientName }: EnhancedPatientH
   };
 
   const getRiskColor = (risk: string) => {
+    if (!risk) return "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300";
     switch (risk.toLowerCase()) {
       case "high": return "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300";
       case "moderate": return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300";
@@ -134,18 +135,18 @@ export default function EnhancedPatientHistory({ patientName }: EnhancedPatientH
                       </div>
                       
                       <div className="flex gap-2">
-                        <Badge className={getRiskColor(entry.riskScores.ckd.risk)}>
-                          CKD: {entry.riskScores.ckd.risk}
+                        <Badge className={getRiskColor(entry.riskScores?.ckd?.risk || "Unknown")}>
+                          CKD: {entry.riskScores?.ckd?.risk || "Unknown"}
                         </Badge>
-                        <Badge className={getRiskColor(entry.riskScores.diabetes.risk)}>
-                          Diabetes: {entry.riskScores.diabetes.risk}
+                        <Badge className={getRiskColor(entry.riskScores?.diabetes?.risk || "Unknown")}>
+                          Diabetes: {entry.riskScores?.diabetes?.risk || "Unknown"}
                         </Badge>
-                        <Badge className={getRiskColor(entry.riskScores.liver.risk)}>
-                          Liver: {entry.riskScores.liver.risk}
+                        <Badge className={getRiskColor(entry.riskScores?.liver?.risk || "Unknown")}>
+                          Liver: {entry.riskScores?.liver?.risk || "Unknown"}
                         </Badge>
                       </div>
                       
-                      {previousEntry && (
+                      {previousEntry && entry.riskScores?.ckd?.score && previousEntry.riskScores?.ckd?.score && (
                         <div className="flex gap-1">
                           {getRiskTrend(entry.riskScores.ckd.score, previousEntry.riskScores.ckd.score) === "increased" && (
                             <TrendingUp className="h-4 w-4 text-red-500" />
@@ -224,20 +225,20 @@ export default function EnhancedPatientHistory({ patientName }: EnhancedPatientH
                         <div className="text-sm grid grid-cols-3 gap-2">
                           <div className="text-center">
                             <div className="font-medium">CKD</div>
-                            <div className={`px-2 py-1 rounded text-xs ${getRiskColor(entry.riskScores.ckd.risk)}`}>
-                              {(entry.riskScores.ckd.score * 100).toFixed(1)}%
+                            <div className={`px-2 py-1 rounded text-xs ${getRiskColor(entry.riskScores?.ckd?.risk || "Unknown")}`}>
+                              {entry.riskScores?.ckd?.score ? (entry.riskScores.ckd.score * 100).toFixed(1) + "%" : "N/A"}
                             </div>
                           </div>
                           <div className="text-center">
                             <div className="font-medium">Diabetes</div>
-                            <div className={`px-2 py-1 rounded text-xs ${getRiskColor(entry.riskScores.diabetes.risk)}`}>
-                              {(entry.riskScores.diabetes.score * 100).toFixed(1)}%
+                            <div className={`px-2 py-1 rounded text-xs ${getRiskColor(entry.riskScores?.diabetes?.risk || "Unknown")}`}>
+                              {entry.riskScores?.diabetes?.score ? (entry.riskScores.diabetes.score * 100).toFixed(1) + "%" : "N/A"}
                             </div>
                           </div>
                           <div className="text-center">
                             <div className="font-medium">Liver</div>
-                            <div className={`px-2 py-1 rounded text-xs ${getRiskColor(entry.riskScores.liver.risk)}`}>
-                              {(entry.riskScores.liver.score * 100).toFixed(1)}%
+                            <div className={`px-2 py-1 rounded text-xs ${getRiskColor(entry.riskScores?.liver?.risk || "Unknown")}`}>
+                              {entry.riskScores?.liver?.score ? (entry.riskScores.liver.score * 100).toFixed(1) + "%" : "N/A"}
                             </div>
                           </div>
                         </div>

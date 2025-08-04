@@ -4,6 +4,8 @@ import Navbar from "@/components/navbar";
 import DoctorView from "@/components/doctor-view";
 import PatientView from "@/components/patient-view";
 import EnhancedPatientHistory from "@/components/enhanced-patient-history";
+import RealtimeAlerts from "@/components/realtime-alerts";
+import PredictiveTimeline from "@/components/predictive-timeline";
 import { usePatient } from "@/context/patient-context";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Patient } from "@shared/schema";
@@ -243,10 +245,18 @@ export default function Dashboard() {
                     <div className="space-y-6">
                       {currentView === "doctor" ? (
                         <>
+                          <RealtimeAlerts 
+                            analysisData={analysisData}
+                            selectedPatient={selectedPatient}
+                          />
                           <DoctorView
                             analysisData={analysisData}
                             isLoading={isLoading}
                             selectedPatient={selectedPatient}
+                          />
+                          <PredictiveTimeline 
+                            analysisData={analysisData}
+                            patientName={selectedPatient}
                           />
                           <EnhancedPatientHistory patientName={selectedPatient} />
                         </>
