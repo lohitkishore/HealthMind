@@ -219,7 +219,7 @@ export default function EnhancedPatientHistory({ patientName }: EnhancedPatientH
                           {entry.recommendations.map((rec, recIndex) => (
                             <li key={recIndex} className="flex items-start gap-2">
                               <span className="text-green-600 dark:text-green-400">•</span>
-                              {rec}
+                              {typeof rec === 'string' ? rec : rec.title || rec.description || 'No recommendation'}
                             </li>
                           ))}
                         </ul>

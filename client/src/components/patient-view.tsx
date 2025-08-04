@@ -144,18 +144,18 @@ export default function PatientView({ analysisData, selectedPatient }: PatientVi
                   </div>
                   <div className="flex gap-2 text-xs">
                     <span className={`px-2 py-1 rounded ${
-                      analysis.riskScores.ckd === 'HIGH' ? 'bg-red-100 text-red-800' :
-                      analysis.riskScores.ckd === 'MODERATE' ? 'bg-yellow-100 text-yellow-800' :
+                      analysis.riskScores?.ckd?.risk === 'HIGH' ? 'bg-red-100 text-red-800' :
+                      analysis.riskScores?.ckd?.risk === 'MODERATE' ? 'bg-yellow-100 text-yellow-800' :
                       'bg-green-100 text-green-800'
                     }`}>
-                      Kidney: {analysis.riskScores.ckd}
+                      Kidney: {analysis.riskScores?.ckd?.risk || "Unknown"}
                     </span>
                     <span className={`px-2 py-1 rounded ${
-                      analysis.riskScores.diabetes === 'HIGH' ? 'bg-red-100 text-red-800' :
-                      analysis.riskScores.diabetes === 'MODERATE' ? 'bg-yellow-100 text-yellow-800' :
+                      analysis.riskScores?.diabetes?.risk === 'HIGH' ? 'bg-red-100 text-red-800' :
+                      analysis.riskScores?.diabetes?.risk === 'MODERATE' ? 'bg-yellow-100 text-yellow-800' :
                       'bg-green-100 text-green-800'
                     }`}>
-                      Diabetes: {analysis.riskScores.diabetes}
+                      Diabetes: {analysis.riskScores?.diabetes?.risk || "Unknown"}
                     </span>
                   </div>
                 </div>
