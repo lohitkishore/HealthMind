@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -379,17 +380,19 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
               
               <div className="space-y-2">
                 <Label htmlFor="patient-gender">Gender</Label>
-                <select
-                  id="patient-gender"
-                  value={editingPatient ? editPatientGender : newPatientGender}
-                  onChange={(e) => editingPatient ? setEditPatientGender(e.target.value) : setNewPatientGender(e.target.value)}
-                  className="w-full p-2 border rounded-md"
+                <Select 
+                  value={editingPatient ? editPatientGender : newPatientGender} 
+                  onValueChange={(value) => editingPatient ? setEditPatientGender(value) : setNewPatientGender(value)}
                 >
-                  <option value="">Select gender</option>
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                  <option value="Other">Other</option>
-                </select>
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select gender" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Male">Male</SelectItem>
+                    <SelectItem value="Female">Female</SelectItem>
+                    <SelectItem value="Other">Other</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               
               <div className="space-y-2">
@@ -526,29 +529,65 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
               <span className="font-medium">Selected: {selectedPatient}</span>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-              <div className="space-y-2">
-                <Label htmlFor="lab-file" className="text-sm font-medium">Lab Data (CSV)</Label>
-                <Input
-                  id="lab-file"
-                  type="file"
-                  accept=".csv"
-                  onChange={(e) => setLabFile(e.target.files?.[0] || null)}
-                  className="file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
-                />
-                <p className="text-xs text-slate-500">CSV file with lab results (provides most accurate analysis)</p>
+            <div className="space-y-4 mb-4">
+              <div className="text-sm font-medium text-slate-700 mb-2">
+                Upload Medical Data (Select one or both files for analysis)
               </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="lab-file" className="text-sm font-medium flex items-center gap-2">
+                    <svg className="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
+                    </svg>
+                    Lab Data (CSV) {labFile && <span className="text-green-600">✓</span>}
+                  </Label>
+                  <Input
+                    id="lab-file"
+                    type="file"
+                    accept=".csv"
+                    onChange={(e) => setLabFile(e.target.files?.[0] || null)}
+                    className="file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                  />
+                  <p className="text-xs text-slate-500">
+                    {labFile ? `Selected: ${labFile.name}` : "CSV file with lab results (provides most accurate analysis)"}
+                  </p>
+                </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="notes-file" className="text-sm font-medium">Clinical Notes (TXT)</Label>
-                <Input
-                  id="notes-file"
-                  type="file"
-                  accept=".txt"
-                  onChange={(e) => setNotesFile(e.target.files?.[0] || null)}
-                  className="file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100"
-                />
-                <p className="text-xs text-slate-500">TXT file with clinical notes (can provide insights without lab data)</p>
+                <div className="space-y-2">
+                  <Label htmlFor="notes-file" className="text-sm font-medium flex items-center gap-2">
+                    <svg className="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 0v12h8V4H6z" clipRule="evenodd" />
+                    </svg>
+                    Clinical Notes (TXT) {notesFile && <span className="text-green-600">✓</span>}
+                  </Label>
+                  <Input
+                    id="notes-file"
+                    type="file"
+                    accept=".txt"
+                    onChange={(e) => setNotesFile(e.target.files?.[0] || null)}
+                    className="file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100"
+                  />
+                  <p className="text-xs text-slate-500">
+                    {notesFile ? `Selected: ${notesFile.name}` : "TXT file with clinical notes (works without lab data)"}
+                  </p>
+                </div>
+              </div>
+              
+              <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                <div className="flex items-start gap-2">
+                  <svg className="w-4 h-4 text-amber-600 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                  </svg>
+                  <div className="text-sm text-amber-800">
+                    <p className="font-medium">Upload Options:</p>
+                    <ul className="mt-1 text-xs space-y-1">
+                      <li>• Upload <strong>both files</strong> for the most comprehensive analysis</li>
+                      <li>• Upload <strong>lab data only</strong> for quantitative risk assessment</li>
+                      <li>• Upload <strong>clinical notes only</strong> for qualitative health insights</li>
+                    </ul>
+                  </div>
+                </div>
               </div>
             </div>
             
