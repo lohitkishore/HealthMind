@@ -26,20 +26,20 @@ export default function DoctorView({
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <RiskCard
               title="Chronic Kidney Disease"
-              risk={analysisData.riskScores.ckd}
-              score={analysisData.riskScores.ckd_score}
+              risk={analysisData.riskScores?.ckd?.risk || "LOW"}
+              score={analysisData.riskScores?.ckd?.score || 0}
               icon="kidney"
             />
             <RiskCard
               title="Diabetes"
-              risk={analysisData.riskScores.diabetes}
-              score={analysisData.riskScores.diabetes_score}
+              risk={analysisData.riskScores?.diabetes?.risk || "LOW"}
+              score={analysisData.riskScores?.diabetes?.score || 0}
               icon="diabetes"
             />
             <RiskCard
               title="Liver Failure"
-              risk={analysisData.riskScores.liver}
-              score={analysisData.riskScores.liver_score}
+              risk={analysisData.riskScores?.liver?.risk || "LOW"}
+              score={analysisData.riskScores?.liver?.score || 0}
               icon="liver"
             />
           </div>
