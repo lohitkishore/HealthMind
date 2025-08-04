@@ -69,19 +69,19 @@ export default function PatientView({ analysisData, selectedPatient }: PatientVi
     {
       title: "Kidney Health",
       icon: "🫘",
-      risk: analysisData?.riskScores?.ckd || "Unknown",
+      risk: analysisData?.riskScores?.ckd?.risk || "Unknown",
       condition: "kidneys",
     },
     {
       title: "Blood Sugar",
       icon: "🩸",
-      risk: analysisData?.riskScores?.diabetes || "Unknown",
+      risk: analysisData?.riskScores?.diabetes?.risk || "Unknown",
       condition: "diabetes management",
     },
     {
       title: "Liver Health",
       icon: "🫀",
-      risk: analysisData?.riskScores?.liver || "Unknown",
+      risk: analysisData?.riskScores?.liver?.risk || "Unknown",
       condition: "liver",
     },
   ];
