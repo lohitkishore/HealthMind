@@ -1,0 +1,51 @@
+Prompt for Replit Agent: Rigorous Project Debug
+Objective:
+My Streamlit application needs a rigorous and systematic debugging session. I have added several new features, and I need you to identify and fix any bugs, logical errors, or UI inconsistencies to ensure the project is stable and ready for submission.
+
+Debugging Methodology:
+
+Systematic Code Review:
+
+Start by reviewing the entire codebase to identify any obvious logical errors, syntax issues, or potential points of failure.
+
+Pay close attention to the new logic for session state management, especially when switching between pages and views.
+
+Test Key User Scenarios:
+
+Full Workflow Test:
+
+Navigate to the "Upload Data" page.
+
+Upload both a .csv file and a .txt file.
+
+Run a fresh analysis and ensure the dashboard is displayed correctly without errors.
+
+View Mode Test:
+
+On the analysis page, toggle between Doctor View and Patient View.
+
+Verify that all elements (charts, summaries, recommendations) render correctly for each mode.
+
+Comparative Analysis Test:
+
+Navigate to the "Analysis History" page.
+
+Select a patient and choose at least two different log files.
+
+Click "Run Comparative Analysis" and ensure a new, comparative report is generated without crashing.
+
+Edge Case Test:
+
+Try running an analysis with only a .csv file or only a .txt file. The app should handle this gracefully and display an error message.
+
+Specific Areas to Debug:
+
+UI/Layout: Check for any misaligned elements, particularly in the new horizontal navigation bar and the multi-column layouts.
+
+State Management: Ensure that st.session_state variables are correctly initialized and updated, preventing unexpected behavior when navigating between pages.
+
+LLM Prompting: Verify that the new, complex prompts for comparative analysis and patient view simplification are being sent correctly to the LLM and that the output is formatted as expected.
+
+Error Handling: Check if the app handles file upload errors or unhandled exceptions gracefully, especially during AI analysis.
+
+Please provide a summary of the bugs you found and a description of the fixes you implemented.

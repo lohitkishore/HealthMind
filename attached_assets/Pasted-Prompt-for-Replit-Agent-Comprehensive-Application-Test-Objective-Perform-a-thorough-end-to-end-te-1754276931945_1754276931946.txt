@@ -1,0 +1,71 @@
+Prompt for Replit Agent: Comprehensive Application Test
+Objective:
+Perform a thorough, end-to-end test of every part of the Streamlit application. The goal is to verify that all features, pages, and user flows are working as expected, and that the app is stable and bug-free for the hackathon submission.
+
+Comprehensive Test Plan:
+
+Test the Navigation and Layout:
+
+Verify that the horizontal navigation bar is consistently displayed on all pages.
+
+Click on every navigation link (Home, Upload Data, Analysis History, About) and ensure the correct page is displayed without any errors.
+
+Check for any UI inconsistencies, misalignments, or visual glitches across all pages.
+
+Test the Home Page:
+
+Ensure the welcome message and project description are displayed correctly.
+
+Click the "Start Analysis" (or similar) button and verify it correctly navigates to the Upload Data page.
+
+Test the Upload Data Page:
+
+Data Upload:
+
+Upload both a lab data (.csv) and a clinical notes (.txt) file.
+
+Test the new age and genetic predisposition inputs with various values.
+
+Ensure the "Run Analysis" button activates and the analysis runs successfully.
+
+Analysis Results:
+
+Verify that the AI analysis dashboard is displayed on the same page after the analysis is complete.
+
+Toggle between the Doctor View and Patient View and ensure all content updates correctly without errors.
+
+Error Handling:
+
+Attempt to run an analysis with only one file uploaded. Ensure the app displays a clear error message and does not crash.
+
+Test the Analysis History Page:
+
+Patient Selection:
+
+Navigate to the page and verify that all patients are listed correctly.
+
+Select a patient and ensure their past logs are displayed in a chronological timeline.
+
+Comparative Analysis:
+
+Select at least two different log files (e.g., one from 6 months ago and a recent one).
+
+Click the "Run Comparative Analysis" button.
+
+Verify that the app generates a new analysis report highlighting trends and changes.
+
+View Modes:
+
+Ensure the Doctor View and Patient View toggles are functional on this page, presenting the comparative analysis in the correct format for each view.
+
+Test the About Page:
+
+Check that all project details, AI stack, and disclaimers are displayed clearly and correctly.
+
+Test Cross-Cutting Concerns:
+
+State Management: Throughout all tests, check that the app's state (e.g., selected patient, current view mode) persists and updates correctly when navigating or interacting with the UI.
+
+Responsiveness: (If possible) Briefly test the app on a simulated mobile view to ensure it handles different screen sizes gracefully.
+
+Overall Performance: Note any significant delays or performance issues during data processing or page transitions.

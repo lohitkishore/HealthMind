@@ -224,7 +224,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             aiAnalysis: aiAnalysis,
             recommendations: recommendations,
             featureImportance: featureImportance,
-            analysisDate: chunkDate.toISOString(),
+            analysisDate: chunkDate,
           };
 
           const validatedData = insertAnalysisSchema.parse(analysisData);
@@ -306,6 +306,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         aiAnalysis: aiAnalysis,
         recommendations: recommendations,
         featureImportance: featureImportance,
+        analysisDate: new Date(), // Ensure consistent Date object usage
       };
       
       const validatedData = insertAnalysisSchema.parse(analysisData);

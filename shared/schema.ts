@@ -53,8 +53,6 @@ export const insertPatientSchema = createInsertSchema(patients).omit({
 export const insertAnalysisSchema = createInsertSchema(analysisResults).omit({
   id: true,
   createdAt: true,
-}).partial({
-  analysisDate: true,
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
