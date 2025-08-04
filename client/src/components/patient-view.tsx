@@ -65,6 +65,12 @@ export default function PatientView({ analysisData, selectedPatient }: PatientVi
     }
   };
 
+  // Display current analysis or most recent historical data
+  const displayData = analysisData || (typedPatientHistory.length > 0 ? typedPatientHistory[0] : null);
+  
+  // Use the most recent analysis data for risk calculations
+  const currentRiskData = displayData || (typedPatientHistory.length > 0 ? typedPatientHistory[0] : null);
+
   const riskData = [
     {
       title: "Kidney Health",
@@ -85,12 +91,6 @@ export default function PatientView({ analysisData, selectedPatient }: PatientVi
       condition: "liver",
     },
   ];
-
-  // Display current analysis or most recent historical data
-  const displayData = analysisData || (typedPatientHistory.length > 0 ? typedPatientHistory[0] : null);
-  
-  // Use the most recent analysis data for risk calculations
-  const currentRiskData = displayData || (typedPatientHistory.length > 0 ? typedPatientHistory[0] : null);
   
   // Debug: Log the data structure
   console.log("PatientView - analysisData:", analysisData);
