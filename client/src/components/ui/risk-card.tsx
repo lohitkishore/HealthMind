@@ -66,7 +66,7 @@ export default function RiskCard({ title, risk, score, icon }: RiskCardProps) {
         <div className="space-y-2">
           <div className="flex justify-between text-xs text-gray-500">
             <span>Risk Score:</span>
-            <span className="font-semibold">{score.toFixed(2)}</span>
+            <span className="font-semibold">{typeof score === 'number' ? score.toFixed(2) : '0.00'}</span>
           </div>
           <div className="w-full bg-gray-200 rounded-full h-2">
             <div
