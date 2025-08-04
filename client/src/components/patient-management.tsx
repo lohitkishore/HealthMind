@@ -299,6 +299,68 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
     });
   };
 
+  const handleAddPatientWithFiles = async () => {
+    if (!newPatientName.trim()) {
+      toast({
+        title: "Error",
+        description: "Patient name is required",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!labFile && !notesFile) {
+      toast({
+        title: "Error",
+        description: "Please select at least one file to analyze",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // First create the patient
+    try {
+      const patientData = {
+        name: newPatientName.trim(),
+        dateOfBirth: newPatientDateOfBirth || undefined,
+        gender: newPatientGender || undefined,
+        geneticPredispositions: newPatientGeneticPredispositions.length > 0 ? newPatientGeneticPredispositions : undefined,
+      };
+
+      const response = await apiRequest("POST", "/api/patients", patientData);
+      const newPatient = await response.json();
+
+      // Clear form
+      setNewPatientName("");
+      setNewPatientDateOfBirth("");
+      setNewPatientGender("");
+      setNewPatientGeneticPredispositions([]);
+      setShowAddForm(false);
+
+      // Auto-select the new patient
+      onPatientSelect(newPatient.name);
+
+      // Now analyze the files for this patient
+      analyzeDataMutation.mutate({
+        patientName: newPatient.name,
+        labFile: labFile || undefined,
+        notesFile: notesFile || undefined,
+      });
+
+      toast({
+        title: "Patient Created",
+        description: `${newPatient.name} has been created and analysis started`,
+      });
+
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to create patient",
+        variant: "destructive",
+      });
+    }
+  };
+
   const handleGeneticPredispositionChange = (predisposition: string, checked: boolean, isEdit: boolean = false) => {
     if (isEdit) {
       if (checked) {
@@ -420,16 +482,52 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
               </div>
             </div>
             
-            {/* File Upload Section for New/Editing Patient */}
+            {/* File Upload Section for New Patient */}
             {!editingPatient && (
-              <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
-                <div className="flex items-start gap-2 mb-3">
-                  <svg className="w-4 h-4 text-amber-600 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
-                  </svg>
-                  <div className="text-sm text-amber-800">
-                    <p className="font-medium">📋 Next Steps After Adding Patient:</p>
-                    <p className="text-xs mt-1">After creating this patient, you'll be able to upload lab data (CSV) and clinical notes (TXT) for analysis.</p>
+              <div className="mt-4 space-y-4">
+                <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                  <div className="text-sm font-medium text-blue-800 mb-3">
+                    Upload Medical Data (Optional - can be added later)
+                  </div>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="new-lab-file" className="text-sm font-medium flex items-center gap-2">
+                        <svg className="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
+                        </svg>
+                        Lab Data (CSV) {labFile && <span className="text-green-600">✓</span>}
+                      </Label>
+                      <Input
+                        id="new-lab-file"
+                        type="file"
+                        accept=".csv"
+                        onChange={(e) => setLabFile(e.target.files?.[0] || null)}
+                        className="file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                      />
+                      <p className="text-xs text-slate-500">
+                        {labFile ? `Selected: ${labFile.name}` : "CSV file with lab results"}
+                      </p>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="new-notes-file" className="text-sm font-medium flex items-center gap-2">
+                        <svg className="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 0v12h8V4H6z" clipRule="evenodd" />
+                        </svg>
+                        Clinical Notes (TXT) {notesFile && <span className="text-green-600">✓</span>}
+                      </Label>
+                      <Input
+                        id="new-notes-file"
+                        type="file"
+                        accept=".txt"
+                        onChange={(e) => setNotesFile(e.target.files?.[0] || null)}
+                        className="file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100"
+                      />
+                      <p className="text-xs text-slate-500">
+                        {notesFile ? `Selected: ${notesFile.name}` : "TXT file with clinical notes"}
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -446,6 +544,21 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
                   (createPatientMutation.isPending ? "Adding..." : "Add Patient")
                 }
               </Button>
+              
+              {/* Add Patient with Files Button */}
+              {!editingPatient && (labFile || notesFile) && (
+                <Button
+                  onClick={handleAddPatientWithFiles}
+                  disabled={createPatientMutation.isPending || analyzeDataMutation.isPending}
+                  size="sm"
+                  className="bg-green-600 hover:bg-green-700"
+                >
+                  {createPatientMutation.isPending || analyzeDataMutation.isPending ? 
+                    "Processing..." : 
+                    "Add Patient & Analyze Files"
+                  }
+                </Button>
+              )}
               <Button 
                 onClick={() => {
                   if (editingPatient) {

@@ -348,7 +348,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
 
       if (dateOfBirth) {
-        patientData.dateOfBirth = dateOfBirth;
+        patientData.dateOfBirth = new Date(dateOfBirth);
       }
 
       if (gender) {
@@ -390,7 +390,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
 
       if (dateOfBirth) {
-        patientData.dateOfBirth = dateOfBirth;
+        patientData.dateOfBirth = new Date(dateOfBirth);
       }
 
       if (gender) {
