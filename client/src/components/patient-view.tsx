@@ -69,25 +69,33 @@ export default function PatientView({ analysisData, selectedPatient }: PatientVi
     {
       title: "Kidney Health",
       icon: "🫘",
-      risk: analysisData?.riskScores?.ckd?.risk || "Unknown",
+      risk: currentRiskData?.riskScores?.ckd?.risk || "Unknown",
       condition: "kidneys",
     },
     {
       title: "Blood Sugar",
       icon: "🩸",
-      risk: analysisData?.riskScores?.diabetes?.risk || "Unknown",
+      risk: currentRiskData?.riskScores?.diabetes?.risk || "Unknown",
       condition: "diabetes management",
     },
     {
       title: "Liver Health",
       icon: "🫀",
-      risk: analysisData?.riskScores?.liver?.risk || "Unknown",
+      risk: currentRiskData?.riskScores?.liver?.risk || "Unknown",
       condition: "liver",
     },
   ];
 
   // Display current analysis or most recent historical data
   const displayData = analysisData || (typedPatientHistory.length > 0 ? typedPatientHistory[0] : null);
+  
+  // Use the most recent analysis data for risk calculations
+  const currentRiskData = displayData || (typedPatientHistory.length > 0 ? typedPatientHistory[0] : null);
+  
+  // Debug: Log the data structure
+  console.log("PatientView - analysisData:", analysisData);
+  console.log("PatientView - patientHistory:", typedPatientHistory);
+  console.log("PatientView - currentRiskData:", currentRiskData);
 
   return (
     <div className="space-y-6">
@@ -180,26 +188,7 @@ export default function PatientView({ analysisData, selectedPatient }: PatientVi
       {/* Simplified Risk Cards */}
       {displayData && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[
-            {
-              title: "Kidney Health",
-              icon: "🫘",
-              risk: displayData.riskScores.ckd,
-              condition: "kidneys",
-            },
-            {
-              title: "Blood Sugar",
-              icon: "🩸",
-              risk: displayData.riskScores.diabetes,
-              condition: "diabetes management",
-            },
-            {
-              title: "Liver Health",
-              icon: "🫀",
-              risk: displayData.riskScores.liver,
-              condition: "liver",
-            },
-          ].map((item) => {
+          {riskData.map((item) => {
             const riskInfo = getRiskMessage(item.risk, item.condition);
             return (
               <Card key={item.title} className="text-center">

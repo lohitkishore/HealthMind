@@ -29,9 +29,13 @@ export default function Dashboard() {
 
   // Update analysis data when patient selection changes or new analysis is completed
   useEffect(() => {
+    console.log("Dashboard useEffect - selectedPatient:", selectedPatient);
+    console.log("Dashboard useEffect - patientHistory:", patientHistory);
+    
     if (selectedPatient && patientHistory && patientHistory.length > 0) {
       // Show the most recent analysis for the selected patient
       const latestAnalysis = patientHistory[patientHistory.length - 1];
+      console.log("Dashboard useEffect - latestAnalysis:", latestAnalysis);
       setAnalysisData(latestAnalysis);
     } else if (!selectedPatient) {
       // Clear analysis data when no patient is selected
