@@ -16,19 +16,19 @@ export class RiskDetector {
     
     const ageRiskBoost = getAgeRiskMultiplier(patientAge);
     
-    // CKD Risk Calculation
+    // CKD Risk Calculation - More aggressive scoring to match clinical severity
     let ckdScore = ageRiskBoost; // Start with age-based baseline risk
     if (latestLab.eGFR) {
-      if (latestLab.eGFR < 30) ckdScore += 0.4;
-      else if (latestLab.eGFR < 45) ckdScore += 0.3;
-      else if (latestLab.eGFR < 60) ckdScore += 0.2;
-      else if (latestLab.eGFR < 90) ckdScore += 0.1;
+      if (latestLab.eGFR < 30) ckdScore += 0.6; // Stage 4-5 CKD = very high risk
+      else if (latestLab.eGFR < 45) ckdScore += 0.45; // Stage 3b CKD = high risk (35.7 falls here)
+      else if (latestLab.eGFR < 60) ckdScore += 0.3; // Stage 3a CKD = moderate-high risk
+      else if (latestLab.eGFR < 90) ckdScore += 0.15; // Stage 2 CKD = mild risk
     }
     
     if (latestLab.creatinine) {
-      if (latestLab.creatinine > 2.0) ckdScore += 0.3;
-      else if (latestLab.creatinine > 1.5) ckdScore += 0.2;
-      else if (latestLab.creatinine > 1.2) ckdScore += 0.1;
+      if (latestLab.creatinine > 2.0) ckdScore += 0.35; // Very high creatinine
+      else if (latestLab.creatinine > 1.5) ckdScore += 0.25; // High creatinine
+      else if (latestLab.creatinine > 1.2) ckdScore += 0.15; // Elevated creatinine
     }
     
     if (latestLab.proteinuria && (latestLab.proteinuria.includes("2+") || latestLab.proteinuria.includes("3+"))) {
@@ -75,16 +75,16 @@ export class RiskDetector {
       if (latestLab.alt && latestLab.alt > 30) liverScore += 0.03;
     }
     
-    // Cap scores at 1.0
-    ckdScore = Math.min(ckdScore, 1.0);
-    diabetesScore = Math.min(diabetesScore, 1.0);
-    liverScore = Math.min(liverScore, 1.0);
+    // Cap scores at 0.95 for realistic ranges
+    ckdScore = Math.min(ckdScore, 0.95);
+    diabetesScore = Math.min(diabetesScore, 0.95);
+    liverScore = Math.min(liverScore, 0.95);
     
-    // Convert to risk levels
+    // Convert to risk levels - adjusted thresholds for better clinical alignment
     const getRiskLevel = (score: number): RiskLevel => {
-      if (score >= 0.6) return "HIGH";
-      if (score >= 0.3) return "MODERATE";
-      return "LOW";
+      if (score >= 0.65) return "HIGH";  // 65%+ for HIGH risk
+      if (score >= 0.35) return "MODERATE"; // 35-64% for MODERATE risk
+      return "LOW"; // <35% for LOW risk
     };
     
     return {

@@ -86,8 +86,8 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
     }) => {
       const formData = new FormData();
       formData.append("patientName", patientName);
-      if (labFile) formData.append("labFile", labFile);
-      if (notesFile) formData.append("notesFile", notesFile);
+      if (labFile) formData.append("labData", labFile);
+      if (notesFile) formData.append("clinicalNotes", notesFile);
 
       const response = await fetch("/api/analyze", {
         method: "POST",

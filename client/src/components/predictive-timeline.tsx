@@ -62,11 +62,17 @@ export default function PredictiveTimeline({ analysisData, patientName }: Predic
         Math.min(currentScore + 0.15, 0.95) : 
         trend === "DECREASING" ? Math.max(currentScore - 0.1, 0.05) : currentScore;
 
+      // Make prediction dynamic based on current risk score
+      const baseCKDProgression = currentScore >= 0.7 ? 18 : currentScore >= 0.5 ? 12 : 5;
+      const adjustedCKDProgression = trend === "INCREASING" ? 
+        Math.min(baseCKDProgression + 8, 30) : 
+        trend === "DECREASING" ? Math.max(baseCKDProgression - 4, 3) : baseCKDProgression;
+
       predictions.push({
         condition: "Chronic Kidney Disease",
         timeframe: "6 months",
         risk: trend,
-        likelihood: Math.round(futureRisk * 100),
+        likelihood: adjustedCKDProgression,
         timeline: trend === "INCREASING" ? "3-6 months" : "6-12 months",
         recommendation: trend === "INCREASING" ? 
           "Nephrology referral and ACE inhibitor optimization" :
@@ -89,11 +95,17 @@ export default function PredictiveTimeline({ analysisData, patientName }: Predic
         Math.min(currentScore + 0.2, 0.95) : 
         trend === "DECREASING" ? Math.max(currentScore - 0.15, 0.05) : currentScore;
 
+      // Make diabetes prediction dynamic
+      const baseDiabetesProgression = currentScore >= 0.6 ? 25 : currentScore >= 0.4 ? 15 : 8;
+      const adjustedDiabetesProgression = trend === "INCREASING" ? 
+        Math.min(baseDiabetesProgression + 12, 40) : 
+        trend === "DECREASING" ? Math.max(baseDiabetesProgression - 6, 4) : baseDiabetesProgression;
+
       predictions.push({
         condition: "Type 2 Diabetes Complications",
         timeframe: "6 months",
         risk: trend,
-        likelihood: Math.round(futureRisk * 100),
+        likelihood: adjustedDiabetesProgression,
         timeline: trend === "INCREASING" ? "2-4 months" : "6-12 months",
         recommendation: trend === "INCREASING" ? 
           "Intensify diabetes management and lifestyle intervention" :
@@ -116,11 +128,17 @@ export default function PredictiveTimeline({ analysisData, patientName }: Predic
         Math.min(currentScore + 0.18, 0.95) : 
         trend === "DECREASING" ? Math.max(currentScore - 0.12, 0.05) : currentScore;
 
+      // Make liver prediction dynamic
+      const baseLiverProgression = currentScore >= 0.6 ? 20 : currentScore >= 0.4 ? 10 : 4;
+      const adjustedLiverProgression = trend === "INCREASING" ? 
+        Math.min(baseLiverProgression + 10, 35) : 
+        trend === "DECREASING" ? Math.max(baseLiverProgression - 5, 2) : baseLiverProgression;
+
       predictions.push({
         condition: "Liver Disease Progression",
         timeframe: "6 months",
         risk: trend,
-        likelihood: Math.round(futureRisk * 100),
+        likelihood: adjustedLiverProgression,
         timeline: trend === "INCREASING" ? "4-8 months" : "8-12 months",
         recommendation: trend === "INCREASING" ? 
           "Hepatology consultation and medication review" :
@@ -150,9 +168,9 @@ export default function PredictiveTimeline({ analysisData, patientName }: Predic
   };
 
   const getRiskColor = (likelihood: number) => {
-    if (likelihood >= 70) return "bg-red-100 text-red-800";
-    if (likelihood >= 40) return "bg-yellow-100 text-yellow-800";
-    return "bg-green-100 text-green-800";
+    if (likelihood >= 70) return "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300";
+    if (likelihood >= 40) return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300";
+    return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300";
   };
 
   return (
