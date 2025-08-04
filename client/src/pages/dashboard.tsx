@@ -207,8 +207,8 @@ export default function Dashboard() {
                             <p className="text-sm text-purple-600 font-medium">Risk Level</p>
                             <p className="text-lg font-bold text-purple-900">
                               {analysisData?.riskScores ? 
-                                Object.values(analysisData.riskScores).some((risk: any) => risk.risk === 'HIGH') ? 'HIGH' :
-                                Object.values(analysisData.riskScores).some((risk: any) => risk.risk === 'MODERATE') ? 'MODERATE' : 'LOW'
+                                Object.values(analysisData.riskScores).some((riskObj: any) => riskObj?.risk === 'HIGH') ? 'HIGH' :
+                                Object.values(analysisData.riskScores).some((riskObj: any) => riskObj?.risk === 'MODERATE') ? 'MODERATE' : 'LOW'
                                 : 'N/A'
                               }
                             </p>
