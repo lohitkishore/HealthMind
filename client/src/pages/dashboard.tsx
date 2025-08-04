@@ -6,6 +6,7 @@ import PatientView from "@/components/patient-view";
 import EnhancedPatientHistory from "@/components/enhanced-patient-history";
 import RealtimeAlerts from "@/components/realtime-alerts";
 import PredictiveTimeline from "@/components/predictive-timeline";
+import MedicationWarnings from "@/components/medication-warnings";
 import { usePatient } from "@/context/patient-context";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Patient } from "@shared/schema";
@@ -255,6 +256,10 @@ export default function Dashboard() {
                             selectedPatient={selectedPatient}
                           />
                           <PredictiveTimeline 
+                            analysisData={analysisData}
+                            patientName={selectedPatient}
+                          />
+                          <MedicationWarnings 
                             analysisData={analysisData}
                             patientName={selectedPatient}
                           />

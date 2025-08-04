@@ -201,8 +201,12 @@ export default function EnhancedPatientHistory({ patientName }: EnhancedPatientH
                       <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded mb-3">
                         <h5 className="font-medium text-blue-800 dark:text-blue-300 mb-2">AI Assessment</h5>
                         <div className="text-sm space-y-1">
-                          <div><strong>Symptoms:</strong> {entry.aiAnalysis.symptoms.join(", ")}</div>
-                          <div><strong>Risk Factors:</strong> {entry.aiAnalysis.riskFactors.join(", ")}</div>
+                          {entry.aiAnalysis?.symptoms && Array.isArray(entry.aiAnalysis.symptoms) && entry.aiAnalysis.symptoms.length > 0 && (
+                            <div><strong>Symptoms:</strong> {entry.aiAnalysis.symptoms.join(", ")}</div>
+                          )}
+                          {entry.aiAnalysis?.riskFactors && Array.isArray(entry.aiAnalysis.riskFactors) && entry.aiAnalysis.riskFactors.length > 0 && (
+                            <div><strong>Risk Factors:</strong> {entry.aiAnalysis.riskFactors.join(", ")}</div>
+                          )}
                         </div>
                       </div>
                       

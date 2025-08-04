@@ -68,13 +68,15 @@ export type InsertAnalysis = z.infer<typeof insertAnalysisSchema>;
 export const RiskLevel = z.enum(["LOW", "MODERATE", "HIGH"]);
 export type RiskLevel = z.infer<typeof RiskLevel>;
 
+export const RiskScore = z.object({
+  risk: RiskLevel,
+  score: z.number().min(0).max(1),
+});
+
 export const RiskScores = z.object({
-  ckd: RiskLevel,
-  ckd_score: z.number().min(0).max(1),
-  diabetes: RiskLevel,
-  diabetes_score: z.number().min(0).max(1),
-  liver: RiskLevel,
-  liver_score: z.number().min(0).max(1),
+  ckd: RiskScore,
+  diabetes: RiskScore,
+  liver: RiskScore,
 });
 
 // Genetic predisposition options

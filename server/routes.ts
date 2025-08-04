@@ -198,8 +198,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const recommendations = RiskDetector.generateRecommendations(riskScores, labChunk);
           const featureImportance = RiskDetector.calculateFeatureImportance(labChunk, riskScores, sampleData.age);
 
-          // Calculate realistic analysis date based on lab data
-          const chunkDate = labChunk.length > 0 ? new Date(labChunk[labChunk.length - 1].date) : new Date();
+          // Calculate realistic analysis date based on lab data with proper spacing
+          const baseDate = labChunk.length > 0 ? new Date(labChunk[labChunk.length - 1].date) : new Date();
+          const chunkDate = new Date(baseDate);
+          // Add random days between chunks (1-30 days after lab date)
+          chunkDate.setDate(chunkDate.getDate() + Math.floor(Math.random() * 30) + 1);
           chunkDate.setHours(Math.floor(Math.random() * 12) + 8); // Random business hours
           chunkDate.setMinutes(Math.floor(Math.random() * 60));
 

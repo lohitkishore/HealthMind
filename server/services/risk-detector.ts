@@ -88,12 +88,18 @@ export class RiskDetector {
     };
     
     return {
-      ckd: getRiskLevel(ckdScore),
-      ckd_score: ckdScore,
-      diabetes: getRiskLevel(diabetesScore),
-      diabetes_score: diabetesScore,
-      liver: getRiskLevel(liverScore),
-      liver_score: liverScore,
+      ckd: {
+        risk: getRiskLevel(ckdScore),
+        score: ckdScore
+      },
+      diabetes: {
+        risk: getRiskLevel(diabetesScore),
+        score: diabetesScore
+      },
+      liver: {
+        risk: getRiskLevel(liverScore),
+        score: liverScore
+      }
     };
   }
   
@@ -115,7 +121,7 @@ export class RiskDetector {
     }
     
     // CKD Recommendations
-    if (riskScores.ckd === "HIGH") {
+    if (riskScores.ckd?.risk === "HIGH") {
       recommendations.push({
         id: "nephrology-consult",
         title: "URGENT: Nephrology Consultation",
@@ -127,19 +133,19 @@ export class RiskDetector {
     }
     
     // Diabetes Recommendations
-    if (riskScores.diabetes === "HIGH" || riskScores.diabetes === "MODERATE") {
+    if (riskScores.diabetes?.risk === "HIGH" || riskScores.diabetes?.risk === "MODERATE") {
       recommendations.push({
         id: "diabetes-optimization",
         title: "Optimize Diabetes Control",
         description: "Consider insulin adjustment or GLP-1 agonist addition",
-        priority: riskScores.diabetes === "HIGH" ? "1" : "2",
-        urgency: riskScores.diabetes === "HIGH" ? "URGENT" : "MODERATE",
+        priority: riskScores.diabetes?.risk === "HIGH" ? "1" : "2",
+        urgency: riskScores.diabetes?.risk === "HIGH" ? "URGENT" : "MODERATE",
         icon: "fas fa-pills",
       });
     }
     
     // Blood Pressure Management
-    if (riskScores.ckd === "HIGH" || riskScores.ckd === "MODERATE") {
+    if (riskScores.ckd?.risk === "HIGH" || riskScores.ckd?.risk === "MODERATE") {
       recommendations.push({
         id: "bp-management",
         title: "Blood Pressure Management",
