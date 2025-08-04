@@ -47,7 +47,7 @@ const riskConfig = {
 };
 
 export default function RiskCard({ title, risk, score, icon }: RiskCardProps) {
-  const config = riskConfig[risk];
+  const config = riskConfig[risk] || riskConfig.LOW;
   const percentage = Math.round(score * 100);
 
   return (

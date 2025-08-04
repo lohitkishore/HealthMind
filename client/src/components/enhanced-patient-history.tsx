@@ -88,7 +88,7 @@ export default function EnhancedPatientHistory({ patientName }: EnhancedPatientH
     );
   }
 
-  if (!history.length) {
+  if (!typedPatientHistory.length) {
     return (
       <Card>
         <CardHeader>
@@ -111,13 +111,13 @@ export default function EnhancedPatientHistory({ patientName }: EnhancedPatientH
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Activity className="h-5 w-5" />
-          Medical History ({history.length} entries)
+          Medical History ({typedPatientHistory.length} entries)
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {history.map((entry: AnalysisResult, index: number) => {
+        {typedPatientHistory.map((entry: AnalysisResult, index: number) => {
           const isExpanded = expandedEntries.has(entry.id);
-          const previousEntry = history[index + 1];
+          const previousEntry = typedPatientHistory[index + 1];
           
           return (
             <div key={entry.id} className="border rounded-lg bg-slate-50 dark:bg-slate-800">

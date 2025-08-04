@@ -157,7 +157,7 @@ export class RiskDetector {
     }
     
     // Liver Follow-up
-    if (riskScores.liver === "HIGH") {
+    if (riskScores.liver?.risk === "HIGH") {
       recommendations.push({
         id: "liver-followup",
         title: "Liver Function Follow-up",
@@ -169,7 +169,7 @@ export class RiskDetector {
     }
     
     // Dietary Counseling
-    if (riskScores.diabetes === "HIGH" || riskScores.ckd === "HIGH") {
+    if (riskScores.diabetes?.risk === "HIGH" || riskScores.ckd?.risk === "HIGH") {
       recommendations.push({
         id: "dietary-counseling",
         title: "Dietary Counseling",
@@ -232,30 +232,30 @@ export class RiskDetector {
     const features: FeatureImportance[] = [];
     
     // Calculate importance based on contribution to highest risk
-    const maxRisk = Math.max(riskScores.ckd_score, riskScores.diabetes_score, riskScores.liver_score);
+    const maxRisk = Math.max(riskScores.ckd.score, riskScores.diabetes.score, riskScores.liver.score);
     
     if (latestLab.creatinine) {
-      const importance = riskScores.ckd === "HIGH" ? 0.85 : 0.45;
+      const importance = riskScores.ckd?.risk === "HIGH" ? 0.85 : 0.45;
       features.push({ feature: "Creatinine", importance });
     }
     
     if (latestLab.eGFR) {
-      const importance = riskScores.ckd === "HIGH" ? 0.78 : 0.40;
+      const importance = riskScores.ckd?.risk === "HIGH" ? 0.78 : 0.40;
       features.push({ feature: "eGFR", importance });
     }
     
     if (latestLab.hbA1c) {
-      const importance = riskScores.diabetes === "HIGH" ? 0.65 : 0.35;
+      const importance = riskScores.diabetes?.risk === "HIGH" ? 0.65 : 0.35;
       features.push({ feature: "HbA1c", importance });
     }
     
     if (latestLab.proteinuria) {
-      const importance = riskScores.ckd === "HIGH" ? 0.52 : 0.25;
+      const importance = riskScores.ckd?.risk === "HIGH" ? 0.52 : 0.25;
       features.push({ feature: "Proteinuria", importance });
     }
     
     if (latestLab.alt) {
-      const importance = riskScores.liver === "HIGH" ? 0.45 : 0.20;
+      const importance = riskScores.liver?.risk === "HIGH" ? 0.45 : 0.20;
       features.push({ feature: "ALT", importance });
     }
     
