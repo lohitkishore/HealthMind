@@ -144,10 +144,7 @@ export default function PatientView({ analysisData, selectedPatient }: PatientVi
                   <div className="flex-shrink-0 w-2 h-2 bg-blue-600 rounded-full"></div>
                   <div className="flex-1">
                     <div className="font-medium text-sm">
-                      Analysis #{typedPatientHistory.length - index}
-                    </div>
-                    <div className="text-xs text-gray-500">
-                      {new Date(analysis.createdAt).toLocaleDateString()}
+                      Test Result #{typedPatientHistory.length - index}
                     </div>
                   </div>
                   <div className="flex gap-2 text-xs">

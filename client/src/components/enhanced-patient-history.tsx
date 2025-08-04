@@ -133,7 +133,7 @@ export default function EnhancedPatientHistory({ patientName }: EnhancedPatientH
                     <div className="flex items-center gap-3">
                       <div className="flex items-center gap-2">
                         <Calendar className="h-4 w-4 text-gray-500" />
-                        <span className="font-medium">Analysis #{typedPatientHistory.length - index}</span>
+                        <span className="font-medium">Test Result #{typedPatientHistory.length - index}</span>
                       </div>
                       
                       <div className="flex gap-2">
