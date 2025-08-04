@@ -45,7 +45,7 @@ export class SampleDataGenerator {
     const birthYear = currentYear - age;
     const birthMonth = Math.floor(Math.random() * 12) + 1;
     const birthDay = Math.floor(Math.random() * 28) + 1;
-    const dateOfBirth = `${birthYear}-${birthMonth.toString().padStart(2, '0')}-${birthDay.toString().padStart(2, '0')}`;
+    const dateOfBirth = new Date(birthYear, birthMonth - 1, birthDay);
     
     // Generate genetic predispositions (0-2 conditions)
     const geneticPredispositions: string[] = [];
@@ -132,6 +132,163 @@ export class SampleDataGenerator {
     };
   }
 
+  // Split lab data into time-based chunks for multiple historical entries
+  static chunkLabDataByTimeperiod(labData: LabData[]): LabData[][] {
+    const sortedData = labData.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    const chunks: LabData[][] = [];
+    
+    // Group by 6-month periods
+    const sixMonthsMs = 6 * 30 * 24 * 60 * 60 * 1000;
+    let currentChunk: LabData[] = [];
+    let chunkStartTime: number | null = null;
+    
+    for (const data of sortedData) {
+      const dataTime = new Date(data.date).getTime();
+      
+      if (chunkStartTime === null) {
+        chunkStartTime = dataTime;
+        currentChunk = [data];
+      } else if (dataTime - chunkStartTime <= sixMonthsMs) {
+        currentChunk.push(data);
+      } else {
+        // Start new chunk
+        if (currentChunk.length > 0) {
+          chunks.push([...currentChunk]);
+        }
+        currentChunk = [data];
+        chunkStartTime = dataTime;
+      }
+    }
+    
+    // Add the last chunk if it has data
+    if (currentChunk.length > 0) {
+      chunks.push(currentChunk);
+    }
+    
+    return chunks;
+  }
+
+  // Generate enhanced clinical notes with more realistic historical context
+  static generateEnhancedClinicalNotes(
+    name: string,
+    age: number,
+    isMale: boolean,
+    condition: any,
+    symptoms: string[],
+    labData: LabData[],
+    geneticPredispositions: string[],
+    visitNumber: number = 1
+  ): string {
+    const gender = isMale ? "male" : "female";
+    const latestLab = labData[labData.length - 1];
+    
+    const geneticHistory = geneticPredispositions.length > 0 
+      ? `Strong family history of ${geneticPredispositions.map(p => {
+          switch(p) {
+            case 'ckd': return 'chronic kidney disease';
+            case 'diabetes': return 'type 2 diabetes';
+            case 'liver': return 'liver disease';
+            default: return p;
+          }
+        }).join(', ')}.`
+      : 'No significant family history of chronic diseases.';
+    
+    const visitContext = visitNumber > 1 
+      ? `FOLLOW-UP VISIT #${visitNumber} - Progress Evaluation`
+      : 'INITIAL CONSULTATION';
+    
+    const progressNotes = visitNumber > 1 
+      ? `\n\nPROGRESS SINCE LAST VISIT:\n${this.generateProgressNotes(condition, labData)}`
+      : '';
+
+    return `CLINICAL CONSULTATION NOTE - ${visitContext}
+
+Patient: ${name}
+Age: ${age} years old ${gender}
+Date: ${new Date().toLocaleDateString()}
+Genetic Risk Factors: ${geneticHistory}
+
+CHIEF COMPLAINT:
+${visitNumber === 1 ? 'Initial evaluation for' : 'Follow-up management of'} ${condition.condition.toLowerCase()} and routine health maintenance.
+
+HISTORY OF PRESENT ILLNESS:
+${symptoms.join(". ")}. Patient has been managing ${condition.condition.toLowerCase()} and reports ${visitNumber === 1 ? 'recent onset of symptoms' : 'variable adherence to prescribed medications and lifestyle modifications'}.
+
+REVIEW OF SYSTEMS:
+Constitutional: ${this.generateSymptomVariation(visitNumber)}
+Cardiovascular: ${latestLab.eGFR && latestLab.eGFR < 60 ? "Reports mild edema" : "No chest pain or palpitations"}
+Genitourinary: ${latestLab.proteinuria && latestLab.proteinuria !== "Negative" ? "Some foamy urine noted" : "No urinary symptoms"}
+Endocrine: ${latestLab.hbA1c && latestLab.hbA1c > 7.0 ? "Some polyuria and polydipsia" : "No polyuria or polydipsia"}
+
+PHYSICAL EXAMINATION:
+Vital Signs: BP ${latestLab.bloodPressure}, HR 72, Temp 98.6°F
+General: Well-appearing ${gender} in no acute distress
+${this.generatePhysicalExamFindings(condition, visitNumber)}
+
+ASSESSMENT AND PLAN:
+${this.generateAssessmentPlan(condition, labData, visitNumber)}${progressNotes}
+
+Provider: Dr. ${this.generateRandomProviderName()}
+Next Follow-up: ${this.generateFollowUpPlan(condition)}`;
+  }
+
+  private static generateSymptomVariation(visitNumber: number): string {
+    const symptoms = [
+      "Denies fever, chills, or night sweats",
+      "Reports mild fatigue that varies with activity level",
+      "No significant weight changes reported",
+      "Sleep quality variable but generally adequate"
+    ];
+    return symptoms[Math.floor(Math.random() * symptoms.length)];
+  }
+
+  private static generatePhysicalExamFindings(condition: any, visitNumber: number): string {
+    const baseFindings = "HEENT: Normal\nNeck: No lymphadenopathy\nHeart: Regular rate and rhythm\nLungs: Clear to auscultation";
+    
+    if (condition.condition.includes("Kidney")) {
+      return baseFindings + "\nAbdomen: Soft, no CVA tenderness\nExtremities: Trace pedal edema";
+    } else if (condition.condition.includes("Liver")) {
+      return baseFindings + "\nAbdomen: Soft, mild RUQ tenderness\nSkin: No jaundice or spider angiomata";
+    } else {
+      return baseFindings + "\nAbdomen: Soft, non-tender\nExtremities: No edema";
+    }
+  }
+
+  private static generateAssessmentPlan(condition: any, labData: LabData[], visitNumber: number): string {
+    const plans = [
+      `1. ${condition.condition} - ${visitNumber === 1 ? 'Newly diagnosed' : 'Stable on current regimen'}`,
+      "2. Continue current medications with monitoring",
+      "3. Lifestyle counseling regarding diet and exercise",
+      "4. Laboratory follow-up in 3-6 months",
+      "5. Patient education provided and questions answered"
+    ];
+    return plans.join("\n");
+  }
+
+  private static generateProgressNotes(condition: any, labData: LabData[]): string {
+    if (labData.length < 2) return "Baseline measurements established.";
+    
+    const latest = labData[labData.length - 1];
+    const previous = labData[labData.length - 2];
+    
+    const eGFRTrend = latest.eGFR > previous.eGFR ? "improved" : "declined";
+    const hbA1cTrend = latest.hbA1c < previous.hbA1c ? "improved" : "worsened";
+    
+    return `Lab trends since last visit: eGFR has ${eGFRTrend} from ${previous.eGFR} to ${latest.eGFR}. HbA1c has ${hbA1cTrend} from ${previous.hbA1c}% to ${latest.hbA1c}%. Patient counseled on importance of medication adherence and lifestyle modifications.`;
+  }
+
+  private static generateRandomProviderName(): string {
+    const providers = [
+      "Sarah Chen, MD", "Michael Rodriguez, MD", "Emily Johnson, MD",
+      "David Kim, MD", "Lisa Thompson, MD", "James Wilson, MD"
+    ];
+    return providers[Math.floor(Math.random() * providers.length)];
+  }
+
+  private static generateFollowUpPlan(condition: any): string {
+    const timeframes = ["3 months", "6 months", "4 months"];
+    return timeframes[Math.floor(Math.random() * timeframes.length)];
+  }
   private static generateRealisticSymptoms(condition: any, age: number, isMale: boolean): string[] {
     const commonSymptoms = [
       "Patient reports increased fatigue over the past 6 months",

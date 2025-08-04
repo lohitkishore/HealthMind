@@ -127,34 +127,25 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
   });
 
   const generateSampleDataMutation = useMutation({
-    mutationFn: async (patientName?: string) => {
-      const response = await apiRequest("POST", "/api/generate-sample-data", {
-        patientName: patientName || undefined,
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/generate-sample-patients", {
+        count: 3,
         generateMultipleEntries: true
       });
       return await response.json();
     },
     onSuccess: (data) => {
-      onPatientSelect(data.patientName);
-      
-      if (onAnalysisComplete) {
-        onAnalysisComplete(data.analysisResult);
-      }
-      
       queryClient.invalidateQueries({ queryKey: ["/api/patients"] });
-      queryClient.invalidateQueries({ 
-        queryKey: ["/api/patients/name", data.patientName, "history"] 
-      });
       
       toast({
-        title: "Sample Data Generated & Analyzed",
-        description: `Generated realistic historical data and completed analysis for ${data.patientName}`,
+        title: "Sample Patients Generated",
+        description: `Generated ${data.patients?.length || 3} patients with comprehensive medical histories`,
       });
     },
     onError: (error) => {
       toast({
         title: "Error",
-        description: error instanceof Error ? error.message : "Failed to generate sample data",
+        description: error instanceof Error ? error.message : "Failed to generate sample patients",
         variant: "destructive",
       });
     },
@@ -347,12 +338,12 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
               {showAddForm ? "Cancel" : "Add Patient"}
             </Button>
             <Button
-              onClick={() => generateSampleDataMutation.mutate(undefined)}
+              onClick={() => generateSampleDataMutation.mutate()}
               disabled={generateSampleDataMutation.isPending}
               size="sm"
               className="bg-green-600 hover:bg-green-700 text-white"
             >
-              {generateSampleDataMutation.isPending ? "Generating..." : "Use Sample Data"}
+              {generateSampleDataMutation.isPending ? "Generating..." : "Generate Sample Patients"}
             </Button>
           </div>
         </CardTitle>

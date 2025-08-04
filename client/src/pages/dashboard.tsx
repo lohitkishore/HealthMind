@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import Navbar from "@/components/navbar";
 import DoctorView from "@/components/doctor-view";
 import PatientView from "@/components/patient-view";
+import EnhancedPatientHistory from "@/components/enhanced-patient-history";
 import { usePatient } from "@/context/patient-context";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Patient } from "@shared/schema";
@@ -239,18 +240,26 @@ export default function Dashboard() {
                       </button>
                     </div>
 
-                    {currentView === "doctor" ? (
-                      <DoctorView
-                        analysisData={analysisData}
-                        isLoading={isLoading}
-                        selectedPatient={selectedPatient}
-                      />
-                    ) : (
-                      <PatientView 
-                        analysisData={analysisData} 
-                        selectedPatient={selectedPatient}
-                      />
-                    )}
+                    <div className="space-y-6">
+                      {currentView === "doctor" ? (
+                        <>
+                          <DoctorView
+                            analysisData={analysisData}
+                            isLoading={isLoading}
+                            selectedPatient={selectedPatient}
+                          />
+                          <EnhancedPatientHistory patientName={selectedPatient} />
+                        </>
+                      ) : (
+                        <>
+                          <PatientView 
+                            analysisData={analysisData} 
+                            selectedPatient={selectedPatient}
+                          />
+                          <EnhancedPatientHistory patientName={selectedPatient} />
+                        </>
+                      )}
+                    </div>
                   </div>
                 )}
               </CardContent>

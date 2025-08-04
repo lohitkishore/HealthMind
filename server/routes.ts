@@ -166,6 +166,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Generate multiple sample patients with comprehensive histories
+  app.post("/api/generate-sample-patients", async (req, res) => {
+    try {
+      const { count = 3, generateMultipleEntries = true } = req.body;
+      const generatedPatients = [];
+
+      for (let i = 0; i < count; i++) {
+        // Generate patient with multiple historical entries
+        const sampleData = SampleDataGenerator.generateRealisticLabData(undefined, [2021, 2024], generateMultipleEntries);
+        
+        // Create or get patient
+        let patient = await storage.getPatientByName(sampleData.patientName);
+        if (!patient) {
+          patient = await storage.createPatient({ 
+            name: sampleData.patientName,
+            dateOfBirth: sampleData.dateOfBirth,
+            geneticPredispositions: sampleData.geneticPredispositions || [],
+            gender: Math.random() > 0.5 ? "Male" : "Female"
+          });
+        }
+
+        // Generate multiple historical analysis entries for this patient
+        const historicalEntries = [];
+        const labDataChunks = SampleDataGenerator.chunkLabDataByTimeperiod(sampleData.labData);
+        
+        for (const labChunk of labDataChunks) {
+          const aiAnalysis = await GPTAnalyzer.analyzePatientData(labChunk, sampleData.clinicalNotes, sampleData.age, sampleData.geneticPredispositions);
+          const riskScores = RiskDetector.calculateRiskScores(labChunk, sampleData.age);
+          const recommendations = RiskDetector.generateRecommendations(riskScores, labChunk);
+          const featureImportance = RiskDetector.calculateFeatureImportance(labChunk, riskScores, sampleData.age);
+
+          const analysisData = {
+            userId: null,
+            patientId: patient.id,
+            patientName: sampleData.patientName,
+            labData: labChunk,
+            clinicalNotes: sampleData.clinicalNotes,
+            riskScores: riskScores,
+            aiAnalysis: aiAnalysis,
+            recommendations: recommendations,
+            featureImportance: featureImportance,
+          };
+
+          const validatedData = insertAnalysisSchema.parse(analysisData);
+          const analysisResult = await storage.createAnalysisResult(validatedData);
+          historicalEntries.push(analysisResult);
+        }
+
+        generatedPatients.push({
+          patient,
+          historicalEntries: historicalEntries.length
+        });
+      }
+
+      res.json({
+        message: `Generated ${count} sample patients with comprehensive histories`,
+        patients: generatedPatients.map(p => ({
+          name: p.patient.name,
+          id: p.patient.id,
+          historicalEntries: p.historicalEntries
+        }))
+      });
+    } catch (error) {
+      console.error("Sample patients generation error:", error);
+      res.status(500).json({ 
+        error: "Failed to generate sample patients",
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   // Generate sample data endpoint with multiple entries support
   app.post("/api/generate-sample-data", async (req, res) => {
     try {
@@ -199,7 +270,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           patient = await storage.createPatient({ 
             name: sampleData.patientName,
             dateOfBirth: sampleData.dateOfBirth,
-            geneticPredispositions: sampleData.geneticPredispositions || []
+            geneticPredispositions: sampleData.geneticPredispositions || [],
+            gender: Math.random() > 0.5 ? "Male" : "Female"
           });
         }
         patientId = patient.id;
