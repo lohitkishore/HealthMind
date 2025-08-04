@@ -420,6 +420,21 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
               </div>
             </div>
             
+            {/* File Upload Section for New/Editing Patient */}
+            {!editingPatient && (
+              <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                <div className="flex items-start gap-2 mb-3">
+                  <svg className="w-4 h-4 text-amber-600 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                  </svg>
+                  <div className="text-sm text-amber-800">
+                    <p className="font-medium">📋 Next Steps After Adding Patient:</p>
+                    <p className="text-xs mt-1">After creating this patient, you'll be able to upload lab data (CSV) and clinical notes (TXT) for analysis.</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div className="flex gap-2 mt-4">
               <Button
                 onClick={editingPatient ? handleUpdatePatient : handleAddPatient}
@@ -453,7 +468,12 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
         )}
 
         <div>
-          <Label className="text-sm font-medium">Patients</Label>
+          <div className="flex items-center justify-between mb-3">
+            <Label className="text-sm font-medium">Select Patient to Upload Data</Label>
+            <div className="text-xs text-slate-500">
+              Click a patient below to upload lab data or clinical notes
+            </div>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-48 overflow-y-auto">
             {isLoading ? (
               <div className="col-span-full text-center py-4 text-slate-500">
