@@ -746,7 +746,7 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
               </Button>
               
               <Button 
-                onClick={() => generateSampleDataMutation.mutate(selectedPatient)}
+                onClick={() => generateSampleDataMutation.mutate()}
                 disabled={generateSampleDataMutation.isPending}
                 variant="outline"
                 size="lg"
