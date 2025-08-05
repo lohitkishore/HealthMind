@@ -22,7 +22,10 @@ import {
   FileText as Report,
   MessageCircle,
   BookOpen,
-  Scale
+  Scale,
+  Heart,
+  TrendingDown,
+  Zap
 } from "lucide-react";
 
 export default function Home() {
@@ -321,14 +324,14 @@ export default function Home() {
                 <Card>
                   <CardHeader>
                     <div className="flex items-center gap-2">
-                      <Camera className="h-5 w-5 text-blue-600" />
-                      <CardTitle className="text-lg">Multimodal AI</CardTitle>
+                      <Heart className="h-5 w-5 text-red-600" />
+                      <CardTitle className="text-lg">Cardiovascular Risk</CardTitle>
                     </div>
                   </CardHeader>
                   <CardContent>
                     <p className="text-gray-600 dark:text-gray-300 text-sm">
-                      Integrate medical images into analysis. AI could analyze retinal scans for diabetic retinopathy 
-                      or imaging data for liver fat content, combining with lab results for complete diagnosis.
+                      Cardiovascular risk scoring with Framingham/ASCVD calculators. Blood pressure trends, 
+                      lipid analysis, and metabolic syndrome detection for comprehensive heart disease prevention.
                     </p>
                   </CardContent>
                 </Card>
@@ -336,14 +339,14 @@ export default function Home() {
                 <Card>
                   <CardHeader>
                     <div className="flex items-center gap-2">
-                      <Dna className="h-5 w-5 text-green-600" />
-                      <CardTitle className="text-lg">Genomic Analysis</CardTitle>
+                      <TrendingDown className="h-5 w-5 text-blue-600" />
+                      <CardTitle className="text-lg">GFR Slope Analysis</CardTitle>
                     </div>
                   </CardHeader>
                   <CardContent>
                     <p className="text-gray-600 dark:text-gray-300 text-sm">
-                      Incorporate genetic profiles for highly personalized risk assessment. Identify specific gene 
-                      mutations that predispose patients to CKD or other conditions, enhancing prediction accuracy.
+                      Calculate kidney function decline rate over time. Predict progression to dialysis 
+                      and optimize nephrology referral timing based on eGFR trajectory patterns.
                     </p>
                   </CardContent>
                 </Card>
@@ -351,14 +354,14 @@ export default function Home() {
                 <Card>
                   <CardHeader>
                     <div className="flex items-center gap-2">
-                      <Watch className="h-5 w-5 text-purple-600" />
-                      <CardTitle className="text-lg">Wearable Integration</CardTitle>
+                      <Zap className="h-5 w-5 text-orange-600" />
+                      <CardTitle className="text-lg">Drug Dosing Safety</CardTitle>
                     </div>
                   </CardHeader>
                   <CardContent>
                     <p className="text-gray-600 dark:text-gray-300 text-sm">
-                      Connect smartwatch and health monitor data. Analyze continuous metrics like heart rate variability, 
-                      sleep patterns, and activity as additional signals to supplement clinical data.
+                      Automated medication dose calculations based on kidney function. Real-time alerts for 
+                      nephrotoxic drugs and contraindicated medications in CKD patients.
                     </p>
                   </CardContent>
                 </Card>
