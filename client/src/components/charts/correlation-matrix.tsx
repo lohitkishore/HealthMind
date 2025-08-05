@@ -74,61 +74,61 @@ export default function CorrelationMatrix({ labData }: CorrelationMatrixProps) {
         <p className="text-sm text-gray-600">Shows relationships between key biomarkers</p>
       </div>
       
-      <div className="overflow-x-auto">
-        <div className="inline-block min-w-full">
-          <table className="w-full text-sm border-separate border-spacing-1">
+      <div className="w-full max-w-full overflow-x-auto">
+        <div className="min-w-[400px]">
+          <table className="w-full border-separate border-spacing-2">
             <thead>
-            <tr>
-              <th className="p-3"></th>
-              {correlationData.metrics.map(metric => (
-                <th key={metric} className="p-3 font-medium text-center bg-gray-50 rounded min-w-[60px] text-xs">
-                  {metric.toUpperCase()}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {correlationData.metrics.map((metric1, rowIndex) => (
-              <tr key={metric1} className={rowIndex > 0 ? 'border-t' : ''}>
-                <td className="p-3 font-medium bg-gray-50 rounded min-w-[80px] text-xs">
-                  {metric1.toUpperCase()}
-                </td>
-                {correlationData.metrics.map(metric2 => (
-                  <td
-                    key={`${metric1}-${metric2}`}
-                    className={`p-3 text-center rounded min-w-[60px] text-xs font-semibold ${getCorrelationColor(correlationData.matrix[metric1][metric2])} ${getTextColor(correlationData.matrix[metric1][metric2])}`}
-                  >
-                    {correlationData.matrix[metric1][metric2].toFixed(2)}
-                  </td>
+              <tr>
+                <th className="p-2 w-20"></th>
+                {correlationData.metrics.map(metric => (
+                  <th key={metric} className="p-2 font-semibold text-center bg-gray-100 rounded text-xs min-w-[70px] w-[70px]">
+                    {metric.toUpperCase()}
+                  </th>
                 ))}
               </tr>
-            ))}
+            </thead>
+            <tbody>
+              {correlationData.metrics.map(metric1 => (
+                <tr key={metric1}>
+                  <td className="p-2 font-semibold bg-gray-100 rounded text-xs text-center w-20">
+                    {metric1.toUpperCase()}
+                  </td>
+                  {correlationData.metrics.map(metric2 => (
+                    <td
+                      key={`${metric1}-${metric2}`}
+                      className={`p-2 text-center rounded text-xs font-bold min-w-[70px] w-[70px] ${getCorrelationColor(correlationData.matrix[metric1][metric2])} ${getTextColor(correlationData.matrix[metric1][metric2])}`}
+                    >
+                      {correlationData.matrix[metric1][metric2].toFixed(2)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
       </div>
       
       {/* Legend */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-2 text-xs">
+      <div className="flex flex-wrap justify-center gap-3 text-xs mt-4">
         <div className="flex items-center gap-1">
-          <div className="w-3 h-3 bg-green-600 rounded flex-shrink-0"></div>
-          <span className="whitespace-nowrap">Strong Positive</span>
+          <div className="w-3 h-3 bg-green-600 rounded"></div>
+          <span>Strong Positive</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-3 h-3 bg-green-200 rounded flex-shrink-0"></div>
-          <span className="whitespace-nowrap">Weak Positive</span>
+          <div className="w-3 h-3 bg-green-200 rounded"></div>
+          <span>Weak Positive</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-3 h-3 bg-gray-100 rounded border flex-shrink-0"></div>
-          <span className="whitespace-nowrap">No Correlation</span>
+          <div className="w-3 h-3 bg-gray-100 rounded border"></div>
+          <span>No Correlation</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-3 h-3 bg-red-200 rounded flex-shrink-0"></div>
-          <span className="whitespace-nowrap">Weak Negative</span>
+          <div className="w-3 h-3 bg-red-200 rounded"></div>
+          <span>Weak Negative</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-3 h-3 bg-red-600 rounded flex-shrink-0"></div>
-          <span className="whitespace-nowrap">Strong Negative</span>
+          <div className="w-3 h-3 bg-red-600 rounded"></div>
+          <span>Strong Negative</span>
         </div>
       </div>
     </div>
