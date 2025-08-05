@@ -38,9 +38,13 @@ export default function Home() {
             🏆 AI-Powered Healthcare Innovation
           </Badge>
           
-          <h1 className="text-5xl md:text-6xl font-bold text-gray-900 dark:text-white mb-6 leading-tight animate-fade-in">
+          <h1 className="text-5xl md:text-6xl font-bold text-gray-900 dark:text-white mb-4 leading-tight animate-fade-in">
             HealthAI Assistant
           </h1>
+          
+          <p className="text-lg text-gray-500 dark:text-gray-400 mb-6 font-medium">
+            by Lohit Kishore
+          </p>
           
           <p className="text-xl md:text-2xl text-gray-600 dark:text-gray-300 mb-8 leading-relaxed animate-slide-up">
             An intelligent AI companion for early disease detection and clinical decision support. 
