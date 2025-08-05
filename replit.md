@@ -8,6 +8,8 @@ HealthAI Assistant is a comprehensive healthcare AI platform that analyzes medic
 
 Preferred communication style: Simple, everyday language.
 UI preferences: Single view toggle (not duplicate), collapsible alerts to avoid interference when reviewing patient data.
+Risk trend arrows: Red for increasing risk (↗), green for decreasing risk (↘) - correctly implemented.
+Professional formatting: Proper grammar for time displays (1 month vs 1 months), contained chart grid lines.
 
 ## System Architecture
 
@@ -39,14 +41,21 @@ UI preferences: Single view toggle (not duplicate), collapsible alerts to avoid 
 
 ### Medical Analysis Engine
 - **AI Analysis**: Mock GPT-4 analyzer service for extracting symptoms, risk indicators, and clinical reasoning
-- **Risk Detection**: Logistic regression-based risk scoring for CKD, diabetes, and liver conditions
+- **Risk Detection**: Logistic regression-based risk scoring for CKD, diabetes, and liver conditions with age-adjusted calculations
+- **Predictive Modeling**: Time-to-event calculations for disease progression (Stage 4 CKD, dialysis need, HbA1c targets)
+- **Correlation Analysis**: Statistical correlation matrix for biomarker relationships
+- **Intervention Modeling**: Risk reduction calculations for blood pressure, diabetes control, weight loss, and medication compliance
 - **File Processing**: Robust CSV parser with data validation for lab results and clinical notes preprocessing
 - **Feature Importance**: Statistical analysis providing insights into which factors contribute most to risk assessment
 
 ### Data Visualization Components
 - **Risk Cards**: Color-coded risk level indicators (LOW/MODERATE/HIGH) with progress bars
 - **Radar Chart**: Multi-dimensional risk visualization across different health conditions
-- **Trend Analysis**: Time-series charts showing lab value progression over time
+- **Annotated Trend Analysis**: Time-series charts with clinical threshold markers and risk change indicators
+- **Lab Value Correlation Matrix**: Visual heatmap showing relationships between key biomarkers
+- **Predictive Timeline**: Time-to-event predictions for disease progression
+- **Intervention Impact Calculator**: Interactive "What-If" scenarios for treatment planning
+- **Metabolic Syndrome Score**: Comprehensive metabolic health assessment
 - **Feature Importance**: Bar charts displaying which medical factors most influence risk predictions
 
 ### UI/UX Design Patterns

@@ -216,10 +216,10 @@ export default function EnhancedPatientHistory({ patientName }: EnhancedPatientH
                       <div className="bg-green-50 dark:bg-green-900/20 p-3 rounded mb-3">
                         <h5 className="font-medium text-green-800 dark:text-green-300 mb-2">Recommendations</h5>
                         <ul className="text-sm space-y-1">
-                          {entry.recommendations.map((rec, recIndex) => (
+                          {Array.isArray(entry.recommendations) && entry.recommendations.map((rec, recIndex) => (
                             <li key={recIndex} className="flex items-start gap-2">
                               <span className="text-green-600 dark:text-green-400">•</span>
-                              {typeof rec === 'string' ? rec : rec.title || rec.description || 'No recommendation'}
+                              {typeof rec === 'string' ? rec : (rec as any)?.title || (rec as any)?.description || 'Clinical recommendation'}
                             </li>
                           ))}
                         </ul>
