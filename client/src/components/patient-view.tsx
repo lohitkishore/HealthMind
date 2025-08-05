@@ -86,7 +86,7 @@ export default function PatientView({ analysisData, selectedPatient }: PatientVi
     },
     {
       title: "Liver Health",
-      icon: "🫀",
+      icon: "🟤",
       risk: currentRiskData?.riskScores?.liver?.risk || "Unknown",
       condition: "liver",
     },
