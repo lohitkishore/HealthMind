@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { useLocation } from "wouter";
 
 interface Patient {
   id: number;
@@ -24,9 +25,10 @@ interface PatientManagementProps {
   selectedPatient?: string;
   showPatientSelector?: boolean;
   showEditMode?: boolean;
+  enableNavigation?: boolean;
 }
 
-export default function PatientManagement({ onPatientSelect, onAnalysisComplete, selectedPatient, showPatientSelector = true, showEditMode = false }: PatientManagementProps) {
+export default function PatientManagement({ onPatientSelect, onAnalysisComplete, selectedPatient, showPatientSelector = true, showEditMode = false, enableNavigation = false }: PatientManagementProps) {
   const [newPatientName, setNewPatientName] = useState("");
   const [newPatientDateOfBirth, setNewPatientDateOfBirth] = useState("");
   const [newPatientGender, setNewPatientGender] = useState("");
@@ -41,6 +43,7 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
   const [notesFile, setNotesFile] = useState<File | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [, setLocation] = useLocation();
 
   const { data: patients = [], isLoading } = useQuery<Patient[]>({
     queryKey: ["/api/patients"],
@@ -607,7 +610,12 @@ export default function PatientManagement({ onPatientSelect, onAnalysisComplete,
                   }`}
                 >
                   <button
-                    onClick={() => onPatientSelect(patient.name)}
+                    onClick={() => {
+                      onPatientSelect(patient.name);
+                      if (enableNavigation) {
+                        setLocation('/dashboard');
+                      }
+                    }}
                     className={`w-full p-3 text-left transition-colors ${
                       selectedPatient === patient.name
                         ? "text-blue-800 dark:text-blue-200"

@@ -23,6 +23,7 @@ export default function UploadData() {
           onAnalysisComplete={handleAnalysisComplete}
           showPatientSelector={false}
           showEditMode={true}
+          enableNavigation={true}
         />
       </div>
     </div>
