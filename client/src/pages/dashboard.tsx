@@ -247,13 +247,19 @@ export default function Dashboard() {
                       </button>
                     </div>
 
+                    {/* Critical Alerts Banner - Always at top for immediate attention */}
+                    {analysisData && (
+                      <div className="mb-6">
+                        <RealtimeAlerts 
+                          analysisData={analysisData}
+                          selectedPatient={selectedPatient}
+                        />
+                      </div>
+                    )}
+
                     <div className="space-y-6">
                       {currentView === "doctor" ? (
                         <>
-                          <RealtimeAlerts 
-                            analysisData={analysisData}
-                            selectedPatient={selectedPatient}
-                          />
                           <DoctorView
                             analysisData={analysisData}
                             isLoading={isLoading}

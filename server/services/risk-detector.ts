@@ -16,13 +16,13 @@ export class RiskDetector {
     
     const ageRiskBoost = getAgeRiskMultiplier(patientAge);
     
-    // CKD Risk Calculation - More aggressive scoring to match clinical severity
+    // CKD Risk Calculation - Clinically aligned severity scoring
     let ckdScore = ageRiskBoost; // Start with age-based baseline risk
     if (latestLab.eGFR) {
-      if (latestLab.eGFR < 30) ckdScore += 0.6; // Stage 4-5 CKD = very high risk
-      else if (latestLab.eGFR < 45) ckdScore += 0.45; // Stage 3b CKD = high risk (35.7 falls here)
-      else if (latestLab.eGFR < 60) ckdScore += 0.3; // Stage 3a CKD = moderate-high risk
-      else if (latestLab.eGFR < 90) ckdScore += 0.15; // Stage 2 CKD = mild risk
+      if (latestLab.eGFR < 30) ckdScore += 0.8; // Stage 4-5 CKD = very high risk
+      else if (latestLab.eGFR < 45) ckdScore += 0.65; // Stage 3b CKD = high risk (35.7 falls here)
+      else if (latestLab.eGFR < 60) ckdScore += 0.4; // Stage 3a CKD = moderate-high risk
+      else if (latestLab.eGFR < 90) ckdScore += 0.2; // Stage 2 CKD = mild risk
     }
     
     if (latestLab.creatinine) {
@@ -41,13 +41,14 @@ export class RiskDetector {
       if (latestLab.eGFR && latestLab.eGFR < 90) ckdScore += 0.05;
     }
     
-    // Diabetes Risk Calculation
+    // Diabetes Risk Calculation - Enhanced to match clinical severity
     let diabetesScore = ageRiskBoost * 0.8; // Age affects diabetes risk slightly less than CKD
     if (latestLab.hbA1c) {
-      if (latestLab.hbA1c > 9.0) diabetesScore += 0.4;
-      else if (latestLab.hbA1c > 8.0) diabetesScore += 0.3;
-      else if (latestLab.hbA1c > 7.0) diabetesScore += 0.2;
-      else if (latestLab.hbA1c > 6.5) diabetesScore += 0.1;
+      if (latestLab.hbA1c > 10.0) diabetesScore += 0.7; // Severely uncontrolled (10.6% falls here)
+      else if (latestLab.hbA1c > 9.0) diabetesScore += 0.6; // Very poor control
+      else if (latestLab.hbA1c > 8.0) diabetesScore += 0.45; // Poor control
+      else if (latestLab.hbA1c > 7.0) diabetesScore += 0.25; // Suboptimal control
+      else if (latestLab.hbA1c > 6.5) diabetesScore += 0.15; // Mild diabetes
     }
     
     // Add risk for poor kidney function in diabetics

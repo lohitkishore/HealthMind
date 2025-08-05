@@ -57,9 +57,9 @@ export default function EnhancedPatientHistory({ patientName }: EnhancedPatientH
   const getRiskColor = (risk: string) => {
     if (!risk) return "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300";
     switch (risk.toLowerCase()) {
-      case "high": return "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300";
-      case "moderate": return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300";
-      case "low": return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300";
+      case "high": return "bg-red-50 text-red-800 border border-red-200 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800";
+      case "moderate": return "bg-yellow-50 text-yellow-800 border border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-300 dark:border-yellow-800";
+      case "low": return "bg-green-50 text-green-800 border border-green-200 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800";
       default: return "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300";
     }
   };
