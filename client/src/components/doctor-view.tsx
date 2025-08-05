@@ -3,6 +3,11 @@ import RiskCard from "@/components/ui/risk-card";
 import RiskRadarChart from "@/components/charts/risk-radar-chart";
 import LabTrendsChart from "@/components/charts/lab-trends-chart";
 import FeatureImportanceChart from "@/components/charts/feature-importance-chart";
+import AnnotatedTrendsChart from "@/components/charts/annotated-trends-chart";
+import CorrelationMatrix from "@/components/charts/correlation-matrix";
+import PredictiveTimeline from "@/components/charts/predictive-timeline";
+import InterventionImpact from "@/components/charts/intervention-impact";
+import MetabolicSyndromeScore from "@/components/charts/metabolic-syndrome-score";
 
 interface DoctorViewProps {
   analysisData: any;
@@ -44,6 +49,22 @@ export default function DoctorView({
             />
           </div>
 
+          {/* Advanced Analysis Section */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Metabolic Syndrome Score */}
+            <MetabolicSyndromeScore 
+              labData={analysisData.labData || []} 
+              patientAge={analysisData.patientAge}
+              patientGender={analysisData.patientGender}
+            />
+            
+            {/* Predictive Timeline */}
+            <PredictiveTimeline 
+              riskScores={analysisData.riskScores}
+              labData={analysisData.labData || []}
+            />
+          </div>
+
           {/* Charts Section */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card>
@@ -59,15 +80,47 @@ export default function DoctorView({
             
             <Card>
               <CardHeader>
-                <CardTitle>Lab Trends (6 months)</CardTitle>
+                <CardTitle>Annotated Lab Trends</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="h-64">
-                  <LabTrendsChart labData={analysisData.labData} />
+                  <AnnotatedTrendsChart 
+                    labData={analysisData.labData || []}
+                    annotations={analysisData.clinicalAnnotations || []}
+                  />
                 </div>
               </CardContent>
             </Card>
           </div>
+
+          {/* Advanced Analytics Row */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Lab Value Correlations</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <CorrelationMatrix labData={analysisData.labData || []} />
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardHeader>
+                <CardTitle>Feature Importance</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="h-64">
+                  <FeatureImportanceChart featureImportance={analysisData.featureImportance} />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Intervention Impact Calculator */}
+          <InterventionImpact 
+            riskScores={analysisData.riskScores}
+            labData={analysisData.labData || []}
+          />
 
           {/* AI Clinical Reasoning */}
           <Card>
