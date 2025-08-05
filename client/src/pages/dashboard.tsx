@@ -221,39 +221,26 @@ export default function Dashboard() {
                       </div>
                     </div>
 
-                    {/* View Toggle Tabs */}
-                    <div className="tabs tabs-boxed mb-6 w-fit bg-white p-1 shadow-sm">
-                      <button
-                        className={`tab tab-lg flex items-center gap-2 ${
-                          currentView === "doctor" ? "tab-active" : ""
-                        }`}
-                        onClick={() => setCurrentView("doctor")}
-                      >
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
-                        </svg>
-                        Doctor View
-                      </button>
-                      <button
-                        className={`tab tab-lg flex items-center gap-2 ${
-                          currentView === "patient" ? "tab-active" : ""
-                        }`}
-                        onClick={() => setCurrentView("patient")}
-                      >
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
-                        </svg>
-                        Patient View
-                      </button>
-                    </div>
+                    {/* Removed duplicate view toggle - keeping only the main one at top */}
 
-                    {/* Critical Alerts Banner - Always at top for immediate attention */}
-                    {analysisData && (
-                      <div className="mb-6">
-                        <RealtimeAlerts 
-                          analysisData={analysisData}
-                          selectedPatient={selectedPatient}
-                        />
+                    {/* Optional Alerts Section - Collapsible */}
+                    {analysisData && currentView === "doctor" && (
+                      <div className="mb-4">
+                        <details className="group">
+                          <summary className="flex items-center gap-2 p-3 bg-orange-50 border border-orange-200 rounded-lg cursor-pointer hover:bg-orange-100 transition-colors">
+                            <svg className="w-5 h-5 text-orange-600 group-open:rotate-90 transition-transform" fill="currentColor" viewBox="0 0 20 20">
+                              <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 111.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                            </svg>
+                            <span className="font-medium text-orange-800">Real-time Alerts</span>
+                            <span className="text-sm text-orange-600">(Click to view)</span>
+                          </summary>
+                          <div className="mt-3">
+                            <RealtimeAlerts 
+                              analysisData={analysisData}
+                              selectedPatient={selectedPatient}
+                            />
+                          </div>
+                        </details>
                       </div>
                     )}
 

@@ -7,6 +7,7 @@ HealthAI Assistant is a comprehensive healthcare AI platform that analyzes medic
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+UI preferences: Single view toggle (not duplicate), collapsible alerts to avoid interference when reviewing patient data.
 
 ## System Architecture
 
