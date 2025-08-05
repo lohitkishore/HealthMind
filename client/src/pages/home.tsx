@@ -14,7 +14,15 @@ import {
   BarChart3,
   Clock,
   CheckCircle2,
-  ArrowRight
+  ArrowRight,
+  Camera,
+  Dna,
+  Watch,
+  Database,
+  FileText as Report,
+  MessageCircle,
+  BookOpen,
+  Scale
 } from "lucide-react";
 
 export default function Home() {
@@ -243,6 +251,185 @@ export default function Home() {
                   Clear, non-technical summaries that help patients understand their health status 
                   and the importance of recommended follow-up care.
                 </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Future Features Section */}
+        <div className="max-w-6xl mx-auto mb-16">
+          <div className="text-center mb-12">
+            <Badge className="mb-4 px-4 py-2 bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
+              🚀 Coming Soon
+            </Badge>
+            <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+              Future Innovations
+            </h2>
+            <p className="text-lg text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+              Our roadmap includes cutting-edge features that will revolutionize healthcare AI and clinical decision support
+            </p>
+          </div>
+
+          <div className="space-y-12">
+            {/* Advanced AI & Data Integration */}
+            <div className="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-2xl p-8">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="p-3 bg-purple-600 rounded-full">
+                  <Brain className="h-6 w-6 text-white" />
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
+                  Advanced AI & Data Integration 🤖
+                </h3>
+              </div>
+              
+              <div className="grid md:grid-cols-3 gap-6">
+                <Card>
+                  <CardHeader>
+                    <div className="flex items-center gap-2">
+                      <Camera className="h-5 w-5 text-blue-600" />
+                      <CardTitle className="text-lg">Multimodal AI</CardTitle>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-gray-600 dark:text-gray-300 text-sm">
+                      Integrate medical images into analysis. AI could analyze retinal scans for diabetic retinopathy 
+                      or imaging data for liver fat content, combining with lab results for complete diagnosis.
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <div className="flex items-center gap-2">
+                      <Dna className="h-5 w-5 text-green-600" />
+                      <CardTitle className="text-lg">Genomic Analysis</CardTitle>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-gray-600 dark:text-gray-300 text-sm">
+                      Incorporate genetic profiles for highly personalized risk assessment. Identify specific gene 
+                      mutations that predispose patients to CKD or other conditions, enhancing prediction accuracy.
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <div className="flex items-center gap-2">
+                      <Watch className="h-5 w-5 text-purple-600" />
+                      <CardTitle className="text-lg">Wearable Integration</CardTitle>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-gray-600 dark:text-gray-300 text-sm">
+                      Connect smartwatch and health monitor data. Analyze continuous metrics like heart rate variability, 
+                      sleep patterns, and activity as additional signals to supplement clinical data.
+                    </p>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+
+            {/* Enhanced Workflow & User Experience */}
+            <div className="bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-2xl p-8">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="p-3 bg-blue-600 rounded-full">
+                  <Stethoscope className="h-6 w-6 text-white" />
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
+                  Enhanced Workflow & User Experience 🩺
+                </h3>
+              </div>
+              
+              <div className="grid md:grid-cols-3 gap-6">
+                <Card>
+                  <CardHeader>
+                    <div className="flex items-center gap-2">
+                      <Database className="h-5 w-5 text-blue-600" />
+                      <CardTitle className="text-lg">Real-time EHR Integration</CardTitle>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-gray-600 dark:text-gray-300 text-sm">
+                      Connect directly to hospital Electronic Health Record systems via secure APIs to pull and 
+                      analyze patient data in real time, eliminating manual file uploads.
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <div className="flex items-center gap-2">
+                      <Report className="h-5 w-5 text-green-600" />
+                      <CardTitle className="text-lg">Automated Reporting</CardTitle>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-gray-600 dark:text-gray-300 text-sm">
+                      Generate professional, printable summary reports with AI findings, key charts, and clinical 
+                      recommendations, ready to be added to patient files.
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <div className="flex items-center gap-2">
+                      <MessageCircle className="h-5 w-5 text-purple-600" />
+                      <CardTitle className="text-lg">Chat-Based Interface</CardTitle>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-gray-600 dark:text-gray-300 text-sm">
+                      Conversational interface where doctors can ask natural language questions like "What is the full 
+                      risk profile for this patient?" or "Show me eGFR trends over the last year."
+                    </p>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+
+            {/* Clinical & Ethical Oversight */}
+            <div className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-2xl p-8">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="p-3 bg-green-600 rounded-full">
+                  <Scale className="h-6 w-6 text-white" />
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
+                  Clinical & Ethical Oversight ⚖️
+                </h3>
+              </div>
+              
+              <div className="grid md:grid-cols-2 gap-6">
+                <Card>
+                  <CardHeader>
+                    <div className="flex items-center gap-2">
+                      <BookOpen className="h-5 w-5 text-blue-600" />
+                      <CardTitle className="text-lg">Evidence-Based Reasoning</CardTitle>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-gray-600 dark:text-gray-300 text-sm">
+                      AI recommendations will cite sources and link to relevant medical journal articles or clinical 
+                      guidelines that justify each conclusion, providing transparent evidence-based reasoning.
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <div className="flex items-center gap-2">
+                      <Shield className="h-5 w-5 text-green-600" />
+                      <CardTitle className="text-lg">Bias Detection</CardTitle>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-gray-600 dark:text-gray-300 text-sm">
+                      Self-auditing AI that detects potential biases in recommendations or risk scores based on patient 
+                      demographics, ensuring the system promotes equitable healthcare for all populations.
+                    </p>
+                  </CardContent>
+                </Card>
               </div>
             </div>
           </div>
