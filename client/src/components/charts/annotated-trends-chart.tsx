@@ -53,12 +53,7 @@ export default function AnnotatedTrendsChart({ labData, annotations = [] }: Anno
         position: 'top' as const,
       },
       title: {
-        display: true,
-        text: 'Lab Trends with Clinical Annotations',
-        font: {
-          size: 16,
-          weight: 'bold' as const,
-        }
+        display: false,
       },
       tooltip: {
         callbacks: {
@@ -83,6 +78,10 @@ export default function AnnotatedTrendsChart({ labData, annotations = [] }: Anno
         title: {
           display: true,
           text: 'Date'
+        },
+        grid: {
+          display: true,
+          drawOnChartArea: true,
         }
       },
       y: {
@@ -95,6 +94,10 @@ export default function AnnotatedTrendsChart({ labData, annotations = [] }: Anno
         },
         min: 0,
         max: 120,
+        grid: {
+          display: true,
+          drawOnChartArea: true,
+        }
       },
       y1: {
         type: 'linear' as const,
@@ -107,6 +110,7 @@ export default function AnnotatedTrendsChart({ labData, annotations = [] }: Anno
         min: 4,
         max: 14,
         grid: {
+          display: false,
           drawOnChartArea: false,
         },
       },
@@ -114,8 +118,10 @@ export default function AnnotatedTrendsChart({ labData, annotations = [] }: Anno
   };
 
   return (
-    <div className="relative">
-      <Line data={chartData} options={options} />
+    <div className="relative w-full overflow-hidden">
+      <div className="w-full h-full">
+        <Line data={chartData} options={options} />
+      </div>
       
       {/* Clinical Threshold Indicators */}
       <div className="mt-4 space-y-2">

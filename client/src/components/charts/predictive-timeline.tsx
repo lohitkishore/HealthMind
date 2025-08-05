@@ -27,18 +27,20 @@ export default function PredictiveTimeline({ riskScores, labData }: PredictiveTi
       }
 
       if (timeToStage4 && timeToStage4 < 10) {
+        const months = Math.round(timeToStage4 * 12);
         predictions.push({
           event: "Stage 4 CKD (eGFR < 30)",
-          timeframe: `${Math.round(timeToStage4 * 12)} months`,
+          timeframe: months === 1 ? "1 month" : `${months} months`,
           severity: timeToStage4 < 2 ? "critical" : timeToStage4 < 5 ? "high" : "moderate",
           description: "Severe kidney function decline requiring nephrology referral"
         });
       }
 
       if (timeToDialysis && timeToDialysis < 15) {
+        const months = Math.round(timeToDialysis * 12);
         predictions.push({
           event: "Potential Dialysis Need (eGFR < 15)",
-          timeframe: `${Math.round(timeToDialysis * 12)} months`,
+          timeframe: months === 1 ? "1 month" : `${months} months`,
           severity: timeToDialysis < 3 ? "critical" : timeToDialysis < 7 ? "high" : "moderate",
           description: "End-stage renal disease requiring renal replacement therapy"
         });
@@ -52,9 +54,10 @@ export default function PredictiveTimeline({ riskScores, labData }: PredictiveTi
       const timeToTarget = targetImprovement / expectedImprovementRate * 6;
 
       if (timeToTarget < 24) {
+        const months = Math.round(timeToTarget);
         predictions.push({
           event: "HbA1c Target Achievement (<7%)",
-          timeframe: `${Math.round(timeToTarget)} months`,
+          timeframe: months === 1 ? "1 month" : `${months} months`,
           severity: "moderate",
           description: "Diabetes control optimization with current intervention trajectory"
         });
@@ -63,10 +66,11 @@ export default function PredictiveTimeline({ riskScores, labData }: PredictiveTi
 
     // Liver enzyme normalization
     if (latest?.alt && latest.alt > 40 && riskScores?.liver) {
-      const timeToNormal = Math.max(3, (latest.alt - 40) / 10); // Rough estimate
+      const timeToNormal = Math.max(3, (latest.alt - 40) / 10);
+      const months = Math.round(timeToNormal);
       predictions.push({
         event: "ALT Normalization (<40 U/L)",
-        timeframe: `${Math.round(timeToNormal)} months`,
+        timeframe: months === 1 ? "1 month" : `${months} months`,
         severity: latest.alt > 100 ? "high" : "moderate",
         description: "Liver function improvement with appropriate intervention"
       });
@@ -120,9 +124,9 @@ export default function PredictiveTimeline({ riskScores, labData }: PredictiveTi
                 <div className="flex items-start gap-3">
                   {getSeverityIcon(prediction.severity)}
                   <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h4 className="font-semibold">{prediction.event}</h4>
-                      <Badge variant="outline" className="text-xs">
+                    <div className="flex items-center justify-between mb-1">
+                      <h4 className="font-semibold text-sm">{prediction.event}</h4>
+                      <Badge variant="outline" className="text-xs font-medium px-2 py-1 bg-white">
                         {prediction.timeframe}
                       </Badge>
                     </div>
